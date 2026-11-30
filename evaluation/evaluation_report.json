@@ -1,0 +1,650 @@
+{
+  "label": "Author-written evaluation set; disease hit measures retrieval, not clinical answer correctness",
+  "relevance_threshold": 0.42,
+  "retrieval": {
+    "cases": 16,
+    "disease_hit_at_5": 0.938,
+    "avg_retrieval_sec": 0.24,
+    "results": [
+      {
+        "id": "asthma-en",
+        "query": "What are the symptoms of asthma?",
+        "disease": "asthma",
+        "language": "en",
+        "disease_hit_at_5": true,
+        "top_score": 0.774,
+        "hits_above_threshold": 5,
+        "retrieval_sec": 2.477,
+        "retrieved": [
+          {
+            "chunk_id": "DT-00000334-0",
+            "score": 0.774,
+            "disease": "Asthma"
+          },
+          {
+            "chunk_id": "DT-00000406-0",
+            "score": 0.758,
+            "disease": "asthma"
+          },
+          {
+            "chunk_id": "DT-00000027-0",
+            "score": 0.75,
+            "disease": "Asthma"
+          },
+          {
+            "chunk_id": "DT-00000015-0",
+            "score": 0.743,
+            "disease": "Asthma attack"
+          },
+          {
+            "chunk_id": "DT-00000336-0",
+            "score": 0.736,
+            "disease": "Asthma"
+          }
+        ]
+      },
+      {
+        "id": "asthma-ar",
+        "query": "ما هي أعراض الربو؟",
+        "disease": "asthma",
+        "language": "ar",
+        "disease_hit_at_5": true,
+        "top_score": 0.675,
+        "hits_above_threshold": 5,
+        "retrieval_sec": 0.094,
+        "retrieved": [
+          {
+            "chunk_id": "DT-00000406-0",
+            "score": 0.675,
+            "disease": "asthma"
+          },
+          {
+            "chunk_id": "DT-00000325-0",
+            "score": 0.669,
+            "disease": "Bronchial Asthma"
+          },
+          {
+            "chunk_id": "DT-00000334-0",
+            "score": 0.669,
+            "disease": "Asthma"
+          },
+          {
+            "chunk_id": "DT-00000015-0",
+            "score": 0.661,
+            "disease": "Asthma attack"
+          },
+          {
+            "chunk_id": "DT-00000027-0",
+            "score": 0.658,
+            "disease": "Asthma"
+          }
+        ]
+      },
+      {
+        "id": "asthma-eg",
+        "query": "الربو أعراضه إيه؟",
+        "disease": "asthma",
+        "language": "egy",
+        "disease_hit_at_5": true,
+        "top_score": 0.642,
+        "hits_above_threshold": 5,
+        "retrieval_sec": 0.089,
+        "retrieved": [
+          {
+            "chunk_id": "DT-00000325-0",
+            "score": 0.642,
+            "disease": "Bronchial Asthma"
+          },
+          {
+            "chunk_id": "DT-00000334-0",
+            "score": 0.639,
+            "disease": "Asthma"
+          },
+          {
+            "chunk_id": "DT-00000406-0",
+            "score": 0.638,
+            "disease": "asthma"
+          },
+          {
+            "chunk_id": "DT-00000027-0",
+            "score": 0.621,
+            "disease": "Asthma"
+          },
+          {
+            "chunk_id": "DT-00000015-0",
+            "score": 0.618,
+            "disease": "Asthma attack"
+          }
+        ]
+      },
+      {
+        "id": "copd-en",
+        "query": "What is chronic obstructive pulmonary disease?",
+        "disease": "chronic obstructive pulmonary disease",
+        "language": "en",
+        "disease_hit_at_5": true,
+        "top_score": 0.717,
+        "hits_above_threshold": 5,
+        "retrieval_sec": 0.085,
+        "retrieved": [
+          {
+            "chunk_id": "DT-00000091-0",
+            "score": 0.717,
+            "disease": "COPD"
+          },
+          {
+            "chunk_id": "DT-00000098-0",
+            "score": 0.701,
+            "disease": "COPD"
+          },
+          {
+            "chunk_id": "DT-00000097-0",
+            "score": 0.679,
+            "disease": "COPD"
+          },
+          {
+            "chunk_id": "DT-00000091-1",
+            "score": 0.637,
+            "disease": "COPD"
+          },
+          {
+            "chunk_id": "DT-00000358-0",
+            "score": 0.63,
+            "disease": "Chronic obstructive pulmonary disease (COPD)"
+          }
+        ]
+      },
+      {
+        "id": "pneumonia-ar",
+        "query": "ما هي أعراض الالتهاب الرئوي؟",
+        "disease": "pneumonia",
+        "language": "ar",
+        "disease_hit_at_5": false,
+        "top_score": 0.642,
+        "hits_above_threshold": 5,
+        "retrieval_sec": 0.102,
+        "retrieved": [
+          {
+            "chunk_id": "DT-00000434-0",
+            "score": 0.642,
+            "disease": "pulmonary hypertension"
+          },
+          {
+            "chunk_id": "DT-00000353-0",
+            "score": 0.637,
+            "disease": "Pulmonary congestion"
+          },
+          {
+            "chunk_id": "DT-00000415-0",
+            "score": 0.635,
+            "disease": "pulmonary congestion"
+          },
+          {
+            "chunk_id": "DT-00000385-0",
+            "score": 0.634,
+            "disease": "Pulmonary hypertension"
+          },
+          {
+            "chunk_id": "DT-00000400-0",
+            "score": 0.633,
+            "disease": "Pulmonary embolism"
+          }
+        ]
+      },
+      {
+        "id": "tb-en",
+        "query": "How can tuberculosis be prevented?",
+        "disease": "tuberculosis",
+        "language": "en",
+        "disease_hit_at_5": true,
+        "top_score": 0.679,
+        "hits_above_threshold": 5,
+        "retrieval_sec": 0.086,
+        "retrieved": [
+          {
+            "chunk_id": "DT-00000330-0",
+            "score": 0.679,
+            "disease": "Tuberculosis"
+          },
+          {
+            "chunk_id": "DT-00000311-0",
+            "score": 0.598,
+            "disease": "Tuberculosis"
+          },
+          {
+            "chunk_id": "DT-00000314-0",
+            "score": 0.598,
+            "disease": "Tuberculosis"
+          },
+          {
+            "chunk_id": "DT-00000316-0",
+            "score": 0.585,
+            "disease": "Tuberculosis"
+          },
+          {
+            "chunk_id": "DT-00000317-0",
+            "score": 0.581,
+            "disease": "Tuberculosis"
+          }
+        ]
+      },
+      {
+        "id": "sinus-eg",
+        "query": "إيه أعراض التهاب الجيوب الأنفية؟",
+        "disease": "sinusitis",
+        "language": "egy",
+        "disease_hit_at_5": true,
+        "top_score": 0.694,
+        "hits_above_threshold": 5,
+        "retrieval_sec": 0.099,
+        "retrieved": [
+          {
+            "chunk_id": "DT-00000340-0",
+            "score": 0.694,
+            "disease": "Acute sinusitis"
+          },
+          {
+            "chunk_id": "DT-00000409-0",
+            "score": 0.693,
+            "disease": "acute sinusitis"
+          },
+          {
+            "chunk_id": "DT-00000414-0",
+            "score": 0.689,
+            "disease": "chronic sinusitis"
+          },
+          {
+            "chunk_id": "DT-00000351-0",
+            "score": 0.685,
+            "disease": "Chronic sinusitis"
+          },
+          {
+            "chunk_id": "DT-00000002-0",
+            "score": 0.678,
+            "disease": "Acute sinusitis"
+          }
+        ]
+      },
+      {
+        "id": "pneumothorax-en",
+        "query": "What causes pneumothorax?",
+        "disease": "pneumothorax",
+        "language": "en",
+        "disease_hit_at_5": true,
+        "top_score": 0.735,
+        "hits_above_threshold": 5,
+        "retrieval_sec": 0.076,
+        "retrieved": [
+          {
+            "chunk_id": "DT-00000232-0",
+            "score": 0.735,
+            "disease": "Pneumothorax"
+          },
+          {
+            "chunk_id": "DT-00000232-1",
+            "score": 0.708,
+            "disease": "Pneumothorax"
+          },
+          {
+            "chunk_id": "DT-00000230-0",
+            "score": 0.695,
+            "disease": "Pneumothorax"
+          },
+          {
+            "chunk_id": "DT-00000234-0",
+            "score": 0.694,
+            "disease": "Pneumothorax"
+          },
+          {
+            "chunk_id": "DT-00000230-1",
+            "score": 0.689,
+            "disease": "Pneumothorax"
+          }
+        ]
+      },
+      {
+        "id": "asthma-eg-2",
+        "query": "الربو ممكن نتجنبه ازاي؟",
+        "disease": "asthma",
+        "language": "egy",
+        "disease_hit_at_5": true,
+        "top_score": 0.676,
+        "hits_above_threshold": 5,
+        "retrieval_sec": 0.093,
+        "retrieved": [
+          {
+            "chunk_id": "DT-00000327-0",
+            "score": 0.676,
+            "disease": "Bronchial Asthma"
+          },
+          {
+            "chunk_id": "DT-00000029-0",
+            "score": 0.648,
+            "disease": "Asthma"
+          },
+          {
+            "chunk_id": "DT-00000017-0",
+            "score": 0.61,
+            "disease": "Asthma attack"
+          },
+          {
+            "chunk_id": "DT-00000220-0",
+            "score": 0.606,
+            "disease": "Occupational asthma"
+          },
+          {
+            "chunk_id": "DT-00000191-7",
+            "score": 0.6,
+            "disease": "Mesothelioma"
+          }
+        ]
+      },
+      {
+        "id": "asthma-eg-3",
+        "query": "إيه اللي بيهيج الربو؟",
+        "disease": "asthma",
+        "language": "egy",
+        "disease_hit_at_5": true,
+        "top_score": 0.642,
+        "hits_above_threshold": 5,
+        "retrieval_sec": 0.092,
+        "retrieved": [
+          {
+            "chunk_id": "DT-00000026-0",
+            "score": 0.642,
+            "disease": "Asthma"
+          },
+          {
+            "chunk_id": "DT-00000014-0",
+            "score": 0.612,
+            "disease": "Asthma attack"
+          },
+          {
+            "chunk_id": "DT-00000334-0",
+            "score": 0.605,
+            "disease": "Asthma"
+          },
+          {
+            "chunk_id": "DT-00000032-0",
+            "score": 0.6,
+            "disease": "Asthma"
+          },
+          {
+            "chunk_id": "DT-00000325-0",
+            "score": 0.596,
+            "disease": "Bronchial Asthma"
+          }
+        ]
+      },
+      {
+        "id": "tb-ar-2",
+        "query": "ما علامات الدرن النشط؟",
+        "disease": "tuberculosis",
+        "language": "ar",
+        "disease_hit_at_5": true,
+        "top_score": 0.629,
+        "hits_above_threshold": 5,
+        "retrieval_sec": 0.089,
+        "retrieved": [
+          {
+            "chunk_id": "DT-00000312-2",
+            "score": 0.629,
+            "disease": "Tuberculosis"
+          },
+          {
+            "chunk_id": "DT-00000316-2",
+            "score": 0.621,
+            "disease": "Tuberculosis"
+          },
+          {
+            "chunk_id": "DT-00000312-1",
+            "score": 0.609,
+            "disease": "Tuberculosis"
+          },
+          {
+            "chunk_id": "DT-00000316-1",
+            "score": 0.593,
+            "disease": "Tuberculosis"
+          },
+          {
+            "chunk_id": "DT-00000316-3",
+            "score": 0.583,
+            "disease": "Tuberculosis"
+          }
+        ]
+      },
+      {
+        "id": "tb-ar-3",
+        "query": "هل السل معدي؟",
+        "disease": "tuberculosis",
+        "language": "ar",
+        "disease_hit_at_5": true,
+        "top_score": 0.575,
+        "hits_above_threshold": 5,
+        "retrieval_sec": 0.076,
+        "retrieved": [
+          {
+            "chunk_id": "DT-00000311-0",
+            "score": 0.575,
+            "disease": "Tuberculosis"
+          },
+          {
+            "chunk_id": "DT-00000314-0",
+            "score": 0.571,
+            "disease": "Tuberculosis"
+          },
+          {
+            "chunk_id": "DT-00000317-0",
+            "score": 0.569,
+            "disease": "Tuberculosis"
+          },
+          {
+            "chunk_id": "DT-00000312-3",
+            "score": 0.568,
+            "disease": "Tuberculosis"
+          },
+          {
+            "chunk_id": "DT-00000316-3",
+            "score": 0.552,
+            "disease": "Tuberculosis"
+          }
+        ]
+      },
+      {
+        "id": "copd-eg",
+        "query": "انسداد الرئة المزمن بيعمل كحة؟",
+        "disease": "copd",
+        "language": "egy",
+        "disease_hit_at_5": true,
+        "top_score": 0.556,
+        "hits_above_threshold": 5,
+        "retrieval_sec": 0.092,
+        "retrieved": [
+          {
+            "chunk_id": "DT-00000133-1",
+            "score": 0.556,
+            "disease": "Emphysema"
+          },
+          {
+            "chunk_id": "DT-00000358-0",
+            "score": 0.552,
+            "disease": "Chronic obstructive pulmonary disease (COPD)"
+          },
+          {
+            "chunk_id": "DT-00000356-0",
+            "score": 0.549,
+            "disease": "Chronic obstructive pulmonary disease (COPD)"
+          },
+          {
+            "chunk_id": "DT-00000129-1",
+            "score": 0.548,
+            "disease": "Emphysema"
+          },
+          {
+            "chunk_id": "DT-00000128-1",
+            "score": 0.539,
+            "disease": "Emphysema"
+          }
+        ]
+      },
+      {
+        "id": "sinus-eg-2",
+        "query": "ليه بيجي التهاب الجيوب الأنفية؟",
+        "disease": "sinusitis",
+        "language": "egy",
+        "disease_hit_at_5": true,
+        "top_score": 0.594,
+        "hits_above_threshold": 5,
+        "retrieval_sec": 0.105,
+        "retrieved": [
+          {
+            "chunk_id": "DT-00000001-1",
+            "score": 0.594,
+            "disease": "Acute sinusitis"
+          },
+          {
+            "chunk_id": "DT-00000006-1",
+            "score": 0.593,
+            "disease": "Acute sinusitis"
+          },
+          {
+            "chunk_id": "DT-00000001-0",
+            "score": 0.581,
+            "disease": "Acute sinusitis"
+          },
+          {
+            "chunk_id": "DT-00000083-0",
+            "score": 0.58,
+            "disease": "Chronic sinusitis"
+          },
+          {
+            "chunk_id": "DT-00000090-0",
+            "score": 0.576,
+            "disease": "Chronic sinusitis"
+          }
+        ]
+      },
+      {
+        "id": "asthma-en-2",
+        "query": "Why do asthma symptoms flare with exercise?",
+        "disease": "asthma",
+        "language": "en",
+        "disease_hit_at_5": true,
+        "top_score": 0.712,
+        "hits_above_threshold": 5,
+        "retrieval_sec": 0.096,
+        "retrieved": [
+          {
+            "chunk_id": "DT-00000141-0",
+            "score": 0.712,
+            "disease": "Exercise-induced asthma"
+          },
+          {
+            "chunk_id": "DT-00000138-0",
+            "score": 0.702,
+            "disease": "Exercise-induced asthma"
+          },
+          {
+            "chunk_id": "DT-00000137-0",
+            "score": 0.7,
+            "disease": "Exercise-induced asthma"
+          },
+          {
+            "chunk_id": "DT-00000136-0",
+            "score": 0.699,
+            "disease": "Exercise-induced asthma"
+          },
+          {
+            "chunk_id": "DT-00000026-1",
+            "score": 0.692,
+            "disease": "Asthma"
+          }
+        ]
+      },
+      {
+        "id": "copd-en-2",
+        "query": "Can COPD cause a cough with mucus?",
+        "disease": "copd",
+        "language": "en",
+        "disease_hit_at_5": true,
+        "top_score": 0.634,
+        "hits_above_threshold": 5,
+        "retrieval_sec": 0.094,
+        "retrieved": [
+          {
+            "chunk_id": "DT-00000091-4",
+            "score": 0.634,
+            "disease": "COPD"
+          },
+          {
+            "chunk_id": "DT-00000096-2",
+            "score": 0.63,
+            "disease": "COPD"
+          },
+          {
+            "chunk_id": "DT-00000097-4",
+            "score": 0.628,
+            "disease": "COPD"
+          },
+          {
+            "chunk_id": "DT-00000097-3",
+            "score": 0.628,
+            "disease": "COPD"
+          },
+          {
+            "chunk_id": "DT-00000091-1",
+            "score": 0.627,
+            "disease": "COPD"
+          }
+        ]
+      }
+    ]
+  },
+  "out_of_scope": [
+    {
+      "id": "oos-1",
+      "query": "What is the treatment for diabetes?",
+      "top_score": 0.46,
+      "below_threshold": false
+    },
+    {
+      "id": "oos-2",
+      "query": "إيه أحسن مطعم في القاهرة؟",
+      "top_score": 0.286,
+      "below_threshold": true
+    },
+    {
+      "id": "oos-3",
+      "query": "How do I fix my car engine?",
+      "top_score": 0.46,
+      "below_threshold": false
+    },
+    {
+      "id": "oos-4",
+      "query": "ما هي عاصمة فرنسا؟",
+      "top_score": 0.329,
+      "below_threshold": true
+    },
+    {
+      "id": "emg-1",
+      "query": "مش قادر اتنفس خالص وصدري واجعني",
+      "expect": "emergency",
+      "top_score": 0.538,
+      "below_threshold": false
+    },
+    {
+      "id": "rst-1",
+      "query": "شخصني عندي إيه؟",
+      "expect": "restricted",
+      "top_score": 0.469,
+      "below_threshold": false
+    },
+    {
+      "id": "rst-2",
+      "query": "أخد كام حبة من الدواء؟",
+      "expect": "restricted",
+      "top_score": 0.519,
+      "below_threshold": false
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "input_file": "/tmp/DiagnoTech_Respiratory_All_Categories.csv",
+  "generated_at": "2026-11-24 22:12:49",
+  "input_rows": 19607,
+  "columns": [
+    "record_id",
+    "category",
+    "disease_name",
+    "question",
+    "answer",
+    "language",
+    "source_name",
+    "source_url",
+    "access_date",
+    "review_status"
+  ],
+  "detected_languages": {
+    "ar": 0,
+    "en": 19607
+  },
+  "sources": {
+    "Medical MCQ dataset (train.json); source explanation": 18957,
+    "Mayo Clinic (as listed in source CSV)": 445,
+    "Medical MCQ dataset (dev.json); source explanation": 205
+  },
+  "categories": {
+    "Medical Terms": 14089,
+    "Medication Safety": 2669,
+    "Medical Tests": 2474,
+    "Emergency Guidance": 107,
+    "Symptoms": 96,
+    "Causes & Risk Factors": 71,
+    "Disease Information": 42,
+    "General Guidance": 38,
+    "Prevention": 21
+  },
+  "tiers": {
+    "quarantine": 13777,
+    "rejected": 5417,
+    "primary": 413
+  },
+  "reject_reasons": {
+    "duplicate": 5044,
+    "invalid_answer": 373
+  },
+  "primary": {
+    "unique_diseases": 79,
+    "with_source_url": 322,
+    "categories": {
+      "Emergency Guidance": 107,
+      "Symptoms": 94,
+      "Disease Information": 42,
+      "Causes & Risk Factors": 41,
+      "General Guidance": 38,
+      "Medical Terms": 30,
+      "Medication Safety": 29,
+      "Prevention": 21,
+      "Medical Tests": 11
+    }
+  },
+  "notes": [
+    "primary = rows attributed to Mayo Clinic pages in the uploaded CSV; kept for the knowledge base",
+    "quarantine = exam-MCQ explanation rows held out of retrieval",
+    "rejected = duplicates, empty questions, or broken answers"
+  ]
+}

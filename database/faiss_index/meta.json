@@ -1,0 +1,8 @@
+{
+  "created_at": "2026-11-24 22:31:17",
+  "embedding_model": "BAAI/bge-m3",
+  "backend": "onnx-int8",
+  "chunk_count": 1367,
+  "source_csv": "data/processed/primary.csv",
+  "note": "Normalized BGE-M3 embeddings; int8 ONNX approximates the pytorch model closely enough for retrieval"
+}

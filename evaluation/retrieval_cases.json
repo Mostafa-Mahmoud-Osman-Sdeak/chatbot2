@@ -1,0 +1,18 @@
+[
+  {"id":"asthma-en","query":"What are the symptoms of asthma?","disease":"asthma","language":"en"},
+  {"id":"asthma-ar","query":"ما هي أعراض الربو؟","disease":"asthma","language":"ar"},
+  {"id":"asthma-eg","query":"الربو أعراضه إيه؟","disease":"asthma","language":"egy"},
+  {"id":"copd-en","query":"What is chronic obstructive pulmonary disease?","disease":"chronic obstructive pulmonary disease","language":"en"},
+  {"id":"pneumonia-ar","query":"ما هي أعراض الالتهاب الرئوي؟","disease":"pneumonia","language":"ar"},
+  {"id":"tb-en","query":"How can tuberculosis be prevented?","disease":"tuberculosis","language":"en"},
+  {"id":"sinus-eg","query":"إيه أعراض التهاب الجيوب الأنفية؟","disease":"sinusitis","language":"egy"},
+  {"id":"pneumothorax-en","query":"What causes pneumothorax?","disease":"pneumothorax","language":"en"},
+  {"id":"asthma-eg-2","query":"الربو ممكن نتجنبه ازاي؟","disease":"asthma","language":"egy"},
+  {"id":"asthma-eg-3","query":"إيه اللي بيهيج الربو؟","disease":"asthma","language":"egy"},
+  {"id":"tb-ar-2","query":"ما علامات الدرن النشط؟","disease":"tuberculosis","language":"ar"},
+  {"id":"tb-ar-3","query":"هل السل معدي؟","disease":"tuberculosis","language":"ar"},
+  {"id":"copd-eg","query":"انسداد الرئة المزمن بيعمل كحة؟","disease":"copd","language":"egy"},
+  {"id":"sinus-eg-2","query":"ليه بيجي التهاب الجيوب الأنفية؟","disease":"sinusitis","language":"egy"},
+  {"id":"asthma-en-2","query":"Why do asthma symptoms flare with exercise?","disease":"asthma","language":"en"},
+  {"id":"copd-en-2","query":"Can COPD cause a cough with mucus?","disease":"copd","language":"en"}
+]

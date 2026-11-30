@@ -1,0 +1,45 @@
+Dataset Analysis and Cleaning Report
+========================================
+Input file: /tmp/DiagnoTech_Respiratory_All_Categories.csv
+Generated at: 2026-11-24 22:12:49
+
+Total rows: 19607
+Detected content languages: {'ar': 0, 'en': 19607}
+
+Sources:
+  Medical MCQ dataset (train.json); source explanation: 18957
+  Mayo Clinic (as listed in source CSV): 445
+  Medical MCQ dataset (dev.json); source explanation: 205
+
+Categories (all rows):
+  Medical Terms: 14089
+  Medication Safety: 2669
+  Medical Tests: 2474
+  Emergency Guidance: 107
+  Symptoms: 96
+  Causes & Risk Factors: 71
+  Disease Information: 42
+  General Guidance: 38
+  Prevention: 21
+
+Cleaning tiers: {'quarantine': 13777, 'rejected': 5417, 'primary': 413}
+Reject reasons: {'duplicate': 5044, 'invalid_answer': 373}
+
+Knowledge-base candidates (primary): 413
+Unique diseases covered: 79
+Candidates with source URL: 322
+Candidate categories:
+  Emergency Guidance: 107
+  Symptoms: 94
+  Disease Information: 42
+  Causes & Risk Factors: 41
+  General Guidance: 38
+  Medical Terms: 30
+  Medication Safety: 29
+  Prevention: 21
+  Medical Tests: 11
+
+Notes:
+  - primary = rows attributed to Mayo Clinic pages in the uploaded CSV; kept for the knowledge base
+  - quarantine = exam-MCQ explanation rows held out of retrieval
+  - rejected = duplicates, empty questions, or broken answers
