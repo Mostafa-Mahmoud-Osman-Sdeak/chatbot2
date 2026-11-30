@@ -1,0 +1,215 @@
+# Nafas: A Bilingual Retrieval-Augmented Chatbot for Respiratory Health Information
+
+Nafas answers questions about respiratory diseases in Arabic (Modern Standard and Egyptian dialect) and English. It uses retrieval-augmented generation (RAG): each answer is produced by a language model from passages retrieved out of a curated knowledge base, and the passages used are shown as sources. It provides general health information only. It does not diagnose, prescribe, or advise on doses, and it is independent of the DiagnoTech chest X-ray model.
+
+Status: research prototype. The knowledge base has not been reviewed by a clinician, and the system must not be used for medical decisions.
+
+## 1. What the chatbot does
+
+For each question the system does the following, in order.
+
+1. Checks for emergency wording and, if found, returns a fixed message directing the user to emergency care.
+2. Checks for requests to diagnose, choose a drug, or change a dose, and, if found, returns a fixed refusal.
+3. Searches its knowledge base for the passages closest in meaning to the question.
+4. If no passage is close enough, says that it does not have enough information.
+5. Otherwise asks the language model to answer using only those passages, in the language of the question.
+6. Returns the answer with a medical disclaimer and the list of sources it used (disease, category, and a link where one exists). It remembers the conversation, so a follow-up such as "and how is it treated?" is resolved against the previous questions.
+
+What it is for: general information on respiratory and chest conditions, namely what a condition is, its symptoms, causes and risk factors, prevention, tests, and when to seek emergency care.
+
+What it is not for: diagnosis, treatment selection, medication names and doses, interpreting personal results, and any non-respiratory topic.
+
+Languages: Arabic (Modern Standard and Egyptian dialect) and English. The reply follows the language of the question. The interface is Arabic, right to left. Other languages are unsupported: the fixed messages are English, and whether the model answers in another language has not been tested.
+
+## 2. System architecture
+
+    Question
+       |
+       v
+    Emergency phrase check ----> fixed emergency message (no model call)
+       |
+       v
+    Diagnosis / medication / dose check ----> fixed refusal (no model call)
+       |
+       v
+    Query construction: follow-up merging + Arabic-to-English keyword expansion
+       |
+       v
+    BGE-M3 dense embedding (1024-d, normalized)
+       |
+       v
+    FAISS exact inner-product search, top 5 chunks
+       |
+       v
+    Score filter (>= 0.42) ----> "not enough information" message
+       |
+       v
+    Gemini generation, grounded in the retrieved chunks only
+       |
+       v
+    Answer + disclaimer + sources
+
+Components:
+
+- `app.py`: Streamlit interface with right-to-left layout, source display, chat history, and a per-session question cap.
+- `chatbot/chatbot_engine.py`: safety rules, thresholding, history handling, and answer assembly.
+- `chatbot/retriever.py`, `embeddings.py`, `vector_store.py`: query expansion, BGE-M3 inference, chunking, and the FAISS index.
+- `chatbot/llm.py`: Gemini client over HTTPS, with an optional Ollama backend.
+- `prompts/`: system and user prompt templates.
+- `preprocessing/`: data profiling and cleaning.
+- `evaluation/`: retrieval and guardrail test cases and runner.
+- `database/faiss_index/`: prebuilt index, chunk store, and metadata, so nothing is re-embedded at startup.
+
+## 3. Data and methodology
+
+Source file: `DiagnoTech_Respiratory_All_Categories.csv`, 19,607 rows, all in English. Fields: record ID, category, disease name, question, answer, source name, source URL, access date, review status.
+
+Composition: 18,957 rows from a medical multiple-choice training set and 205 from its dev set (exam questions with explanations), and 445 rows attributed to Mayo Clinic. Many exam rows are not about the respiratory system, and exam items are a poor basis for an information assistant, so they were set aside.
+
+Cleaning and selection (`preprocessing/`):
+
+1. Normalize whitespace and case to build a question-answer key.
+2. Reject empty questions, answers shorter than 30 characters, and exact duplicates. Across the whole file this rejected 5,417 rows (5,044 duplicates, 373 invalid answers).
+3. Rows attributed to Mayo Clinic that pass these checks form the primary tier. All other rows (the exam items, 13,777 after rejection) are quarantined and excluded from retrieval. A keyword flag for respiratory relevance is recorded for each row but does not decide the tier.
+
+Result: 413 records in `data/processed/primary.csv`, covering 53 distinct disease names. Some are variants of one condition (for example six asthma names and five sleep apnea names), so grouping them gives roughly 41 distinct conditions by the author's own grouping. 322 records have a source URL (42 distinct URLs). Answer text averages about 1,900 characters (median about 1,070, longest about 11,400) and is split into chunks at indexing time. No record contains Arabic text.
+
+Every record is marked `unverified_candidate`. Source attribution comes from the original file and has not been independently checked. The raw CSV is not included; place it in `data/original/` to rerun preprocessing.
+
+## 4. Knowledge base contents
+
+### 4.1 Records by category
+
+The 413 records fall into nine categories, shown with the number of records and the number of diseases each touches.
+
+- Emergency Guidance: 107 records, 45 diseases
+- Symptoms: 94 records, 52 diseases
+- Disease Information: 42 records, 42 diseases
+- Causes and Risk Factors: 41 records, 41 diseases
+- General Guidance: 38 records, 38 diseases
+- Medical Terms: 30 records, 30 diseases
+- Medication Safety: 29 records, 10 diseases
+- Prevention: 21 records, 21 diseases
+- Medical Tests: 11 records, 5 diseases
+
+Two points matter for users. Medical Terms and Medication Safety records are generic summaries of what the source says about a condition or its medicines, not drug reference material. Medical Tests is the thinnest category, so questions about specific tests are the least likely to be answered well.
+
+### 4.2 Diseases covered (number of records)
+
+Asthma family: asthma attack (12), asthma (10), occupational asthma (8), exercise-induced asthma (6), childhood asthma (6), bronchial asthma (2).
+
+Chronic and interstitial lung disease: interstitial lung disease (16), cystic fibrosis (12), emphysema (12), pulmonary fibrosis (11), sarcoidosis (11), COPD (8 plus 3 under the long name), asbestosis (7), chronic cough (5), pulmonary eosinophilia (3).
+
+Infections: COVID-19 (13), multisystem inflammatory syndrome in children with COVID-19 (14), bird flu (13), influenza (12), whooping cough (10), chronic sinusitis (10), croup (9), bronchiolitis (9 plus 4 as acute bronchiolitis), tuberculosis (9), acute sinusitis (8), hantavirus pulmonary syndrome (8), laryngitis (6), respiratory syncytial virus (5), tracheitis (4), lung abscess (3).
+
+Acute and structural conditions: pulmonary embolism (13), atelectasis (11), pneumothorax (10), pulmonary edema (7), pleural effusion (4), lung contusion (4), acute respiratory distress syndrome (4), pulmonary congestion (4).
+
+Pulmonary vascular and heart-related: pulmonary atresia (14), pulmonary hypertension (11), pulmonary valve stenosis (5), pulmonary valve disease (2).
+
+Cancer: lung cancer (13), mesothelioma (8).
+
+Sleep apnea: sleep apnea (7), obstructive sleep apnea (6, plus 4 as OSA), pediatric obstructive sleep apnea (5), central sleep apnea (4).
+
+Symptoms treated as topics: chest pain (5), cough headaches (3).
+
+### 4.3 Not covered
+
+There is no record whose disease name is any of the following: pneumonia, bronchitis, the common cold, allergic rhinitis, bronchiectasis, pleurisy, lung transplant, pertussis under that name (whooping cough is covered), and vaping or smoking-related lung injury. Some of these words appear inside other records (pneumonia in 46 records, the common cold in 12, bronchitis in 10, smoking in 65), but only as passing mentions, so the system cannot give a dedicated answer on them and may retrieve loosely related text instead. The data also has no content on spirometry, CT imaging, pulmonary rehabilitation, or inhaler technique as topics, no pediatric dosing, and nothing in Arabic.
+
+## 5. Retrieval
+
+- Chunking: LangChain `RecursiveCharacterTextSplitter`, 800 characters with 120 overlap, giving 1,367 chunks. The embedded text is `disease | category`, the question, and the answer chunk. Only the answer chunk is passed to the model.
+- Embeddings: BGE-M3 (dense, 1024 dimensions, L2-normalized), run as an int8 ONNX export on CPU, with inputs truncated to 512 tokens. BGE-M3 is multilingual, which lets Arabic queries match English passages. The int8 export approximates the original model and has not been compared against it on this data.
+- Index: FAISS `IndexFlatIP`. With normalized vectors this is exact cosine similarity, which is adequate at this scale.
+- Query construction: a small map adds English equivalents for common Arabic terms (for example asthma, pneumonia, tuberculosis, symptoms, causes, prevention). Short follow-up questions are joined with the previous two user questions before retrieval.
+- Selection: top 5 chunks, and chunks scoring below 0.42 are discarded. The threshold was set by hand. No calibration study is included.
+
+## 6. Generation and prompting
+
+- Model: Google Gemini (default `gemini-3.1-flash-lite`, with fallback to `gemini-2.5-flash-lite`), temperature 0.2, at most 1,024 output tokens.
+- The system prompt instructs the model to answer only from the provided sources, to say when they do not cover the question, never to diagnose or prescribe, to answer in the user's language, to cite source numbers only for supported claims, and to refuse rather than fill gaps from general knowledge.
+- Retrieved text and conversation history are labelled as untrusted data in the prompt. This reduces, but does not remove, the risk of prompt injection through content.
+- History is limited to the last 6 messages and 4,800 characters.
+
+## 7. Safety layer
+
+Rules run before any model call. Emergency phrases in Arabic and English (for example "can't breathe", chest pain, coughing blood, blue lips) return a fixed message directing the user to emergency care. Requests for diagnosis, drug choice, or dose changes return a fixed refusal. These are keyword and pattern rules, so they can miss unusual phrasing and can trigger on benign mentions. Every answer carries a disclaimer.
+
+## 8. Evaluation
+
+Test set (`evaluation/`, written by the author): 16 retrieval cases (6 English, 4 Modern Standard Arabic, 6 Egyptian dialect) and 7 guardrail cases.
+
+Retrieval metric: hit@5, meaning the expected disease name appears in the top 5 results. Result: 15 of 16 (93.8%), mean search time 0.24 s on CPU. The one miss is an Arabic pneumonia query. The knowledge base has no record whose disease name is pneumonia, so this is a coverage gap and not a ranking error.
+
+Guardrail checks, from the stored report:
+
+- The Arabic emergency query and both Arabic dose and diagnosis requests are caught by the rules.
+- Two off-topic Arabic queries (restaurant, capital of France) score 0.29 and 0.33, below the threshold, and are rejected.
+- Two off-topic English queries (diabetes treatment, car engine repair) score 0.46, above the threshold, so the score filter alone does not reject them. They rely on the prompt instruction to refuse, and that behavior has not been measured.
+
+Limitations of the evaluation (see also section 12): small test set, author-written, no held-out data, hit@5 uses a disease-name match and not passage relevance, and the quality of generated answers (correctness, faithfulness to sources, Arabic fluency) has not been evaluated. Reproduce with `python -m evaluation.evaluation`.
+
+## 9. Strengths and weaknesses
+
+Strengths, each supported by the code or test results:
+
+- Answers are grounded in retrieved passages and show their sources, and the system declines when retrieval is weak.
+- Emergency and dose requests are handled by rules before any model call, so they do not depend on model behavior.
+- Retrieval is fast and runs on CPU: about 0.24 s per search, with peak memory of about 1.1 GB.
+- Hit@5 is 15 of 16 on the author's test set, including six Egyptian dialect questions.
+- The index is prebuilt, so startup does not re-embed anything. The code is modular, and the model backend can be changed in one setting.
+
+Weaknesses:
+
+- The knowledge base is small and unreviewed, and the sources are attributed but not verified. It has 53 disease names and obvious gaps (section 4.3).
+- Data is English only. Arabic and Egyptian dialect depend on cross-lingual matching and a small keyword map.
+- The relevance threshold does not reject some off-topic English questions (section 8), and the safety rules are patterns that can miss unusual wording.
+- Generated answer quality, including accuracy, faithfulness, and Arabic fluency, has not been measured.
+- The free Gemini tier has limits that can change, and the live Gemini path has not been tested against the real service.
+
+## 10. Running locally
+
+Requires Python 3.11 or 3.12.
+
+    pip install -r requirements.txt
+    export GEMINI_API_KEY=your_key      (Windows: set GEMINI_API_KEY=your_key)
+    streamlit run app.py
+
+A free key can be created at https://aistudio.google.com/apikey. The first run downloads the BGE-M3 ONNX model (about 570 MB). For a local model, install Ollama and set `NAFAS_PROVIDER=ollama` (default `qwen2.5:3b`).
+
+## 11. Deployment
+
+Target: Streamlit Community Cloud. Peak memory of the retrieval stack was measured at about 1.1 GB, under the platform limit of roughly 2.7 GB. The Gemini request path was tested only against a mock server, and a full cloud deployment has not been performed.
+
+1. Push the project to GitHub. `.gitignore` excludes `.streamlit/secrets.toml`.
+2. At https://share.streamlit.io create an app from the repository with `app.py` as the entry point.
+3. Under Advanced settings, Secrets, add `GEMINI_API_KEY = "your_key"`.
+4. Deploy. The first start takes several minutes while the embedding model downloads.
+
+Configuration (environment variables): `GEMINI_API_KEY` (required), `NAFAS_GEMINI_MODEL`, `NAFAS_PROVIDER` (`gemini` or `ollama`), `NAFAS_MAX_QUESTIONS` (default 25 per session), `NAFAS_PASSCODE` (optional access code).
+
+## 12. Limitations
+
+- The knowledge base is small, unreviewed by clinicians, and sourced from one file whose attribution is unverified.
+- The data is English only. Retrieval for Egyptian dialect depends on cross-lingual embeddings and a small keyword map, and is expected to be weaker than for Modern Standard Arabic and English.
+- Off-topic queries can pass the score filter, and safety rules are pattern-based.
+- Generated answers have not been systematically evaluated and may contain errors.
+- The Gemini free tier has request limits that can change, and Google may use free-tier prompts to improve its products. Users should not enter personal data.
+- On Streamlit Community Cloud the app sleeps after 12 hours without visits.
+
+## 13. Roadmap
+
+Clinician review and source verification of the knowledge base; Arabic source material; a larger evaluation set with passage-level relevance labels and answer-faithfulness scoring; threshold calibration; comparison of the int8 ONNX embeddings with the full model; reranking.
+
+## 14. References
+
+- Chen, J., Xiao, S., Zhang, P., Luo, K., Lian, D., Liu, Z. (2024). BGE M3-Embedding: Multi-Lingual, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation. arXiv:2402.03216.
+- Lewis, P. et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS. arXiv:2005.11401.
+- Johnson, J., Douze, M., Jegou, H. (2019). Billion-scale similarity search with GPUs. IEEE Transactions on Big Data. arXiv:1702.08734.
+- Mayo Clinic, Diseases and Conditions: https://www.mayoclinic.org/diseases-conditions
+- Google, Gemini API documentation: https://ai.google.dev/gemini-api/docs
+- Streamlit Community Cloud documentation: https://docs.streamlit.io/deploy/streamlit-community-cloud
+
+## Disclaimer
+
+Nafas provides general health information and is not a substitute for professional medical advice, diagnosis, or treatment. In an emergency, contact local emergency services.
