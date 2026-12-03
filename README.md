@@ -179,12 +179,15 @@ A free key can be created at https://aistudio.google.com/apikey. The first run d
 
 ## 11. Deployment
 
-Target: Streamlit Community Cloud. Peak memory of the retrieval stack was measured at about 1.1 GB, under the platform limit of roughly 2.7 GB. The Gemini request path was tested only against a mock server, and a full cloud deployment has not been performed.
+Target: Microsoft Azure App Service (Linux, Python 3.11), deployed from this GitHub repository. Peak memory of the retrieval stack was measured at about 1.1 GB, so the Basic B1 plan (1.75 GB RAM) is the smallest suitable tier; the Free F1 plan (1 GB RAM) is too small.
 
-1. Push the project to GitHub. `.gitignore` excludes `.streamlit/secrets.toml`.
-2. At https://share.streamlit.io create an app from the repository with `app.py` as the entry point.
-3. Under Advanced settings, Secrets, add `GEMINI_API_KEY = "your_key"`.
-4. Deploy. The first start takes several minutes while the embedding model downloads.
+1. Create a Web App: Publish Code, Runtime Python 3.11, Operating System Linux, Pricing plan Basic B1.
+2. In Deployment Center, connect this repository, branch `main`, with GitHub Actions. Enable SCM Basic Auth Publishing under Configuration, General settings, and set Web sockets to On in the same place.
+3. Set the Startup Command under Configuration, Stack settings to: `python -m streamlit run app.py --server.port 8000 --server.address 0.0.0.0 --server.headless true`
+4. Under Environment variables, add `SCM_DO_BUILD_DURING_DEPLOYMENT=1` and `GEMINI_API_KEY` with a key from https://aistudio.google.com/apikey. Optionally add `NAFAS_PASSCODE` to gate access.
+5. Save and wait for the deployment. The first start takes several minutes while the embedding model downloads (about 570 MB).
+
+Every later push to `main` redeploys automatically.
 
 Configuration (environment variables): `GEMINI_API_KEY` (required), `NAFAS_GEMINI_MODEL`, `NAFAS_PROVIDER` (`gemini` or `ollama`), `NAFAS_MAX_QUESTIONS` (default 25 per session), `NAFAS_PASSCODE` (optional access code).
 
@@ -195,7 +198,7 @@ Configuration (environment variables): `GEMINI_API_KEY` (required), `NAFAS_GEMIN
 - Off-topic queries can pass the score filter, and safety rules are pattern-based.
 - Generated answers have not been systematically evaluated and may contain errors.
 - The Gemini free tier has request limits that can change, and Google may use free-tier prompts to improve its products. Users should not enter personal data.
-- On Streamlit Community Cloud the app sleeps after 12 hours without visits.
+- On Azure App Service the first visit after idle time is slow while the app restarts and loads the embedding model.
 
 ## 13. Roadmap
 
