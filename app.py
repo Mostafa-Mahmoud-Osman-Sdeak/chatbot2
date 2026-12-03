@@ -24,18 +24,48 @@ st.markdown(
     [data-testid="stChatMessage"] { direction: rtl; }
     [data-testid="stChatInput"] { direction: rtl; }
     .stMarkdown p { text-align: right; }
-    .disclaimer-box {
-        background: #fff8e6; border: 1px solid #f0dfa0; border-radius: 8px;
-        padding: 10px 14px; font-size: 0.9rem; margin-bottom: 8px;
+    .nafas-banner {
+        background: linear-gradient(135deg, #0b2a4a 0%, #0e7c7b 100%);
+        border-radius: 16px; padding: 22px 24px; margin-bottom: 14px;
+        color: #ffffff; box-shadow: 0 6px 18px rgba(11, 42, 74, 0.18);
     }
-    .source-box { font-size: 0.85rem; color: #444; direction: ltr; text-align: left; }
+    .nafas-banner h1 { margin: 0; font-size: 2rem; line-height: 1.2; }
+    .nafas-banner p { margin: 6px 0 0 0; opacity: 0.92; font-size: 1rem; }
+    .disclaimer-box {
+        background: #fff8e6; border: 1px solid #f0dfa0; border-radius: 12px;
+        padding: 12px 16px; font-size: 0.92rem; margin-bottom: 10px; line-height: 1.7;
+    }
+    [data-testid="stChatMessage"] {
+        border-radius: 14px; padding: 6px 10px; margin-bottom: 8px;
+        box-shadow: 0 2px 8px rgba(11, 42, 74, 0.06);
+    }
+    [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+        background: #e3f2f1; border: 1px solid #bfe3e1;
+    }
+    [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) {
+        background: #ffffff; border: 1px solid #dce8ee;
+    }
+    .source-box { font-size: 0.85rem; color: #33505f; direction: ltr; text-align: left; }
+    .source-box a { color: #0e7c7b; text-decoration: none; }
+    .source-box a:hover { text-decoration: underline; }
+    [data-testid="stSidebar"] { background: #eef4f7; }
+    [data-testid="stSidebar"] h2 { color: #0b2a4a; }
+    .stButton button {
+        border-radius: 999px; border: 1px solid #0e7c7b; color: #0b2a4a;
+        background: #ffffff; padding: 6px 14px;
+    }
+    .stButton button:hover { background: #0e7c7b; color: #ffffff; }
+    [data-testid="stChatInput"] textarea { border-radius: 12px; }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-st.title("🫁 نَفَس")
-st.caption("مساعد معلومات الجهاز التنفسي والصدر · بالعربي والإنجليزي")
+st.markdown(
+    '<div class="nafas-banner"><h1>🫁 نَفَس</h1>'
+    "<p>مساعد معلومات الجهاز التنفسي والصدر · بالعربي والإنجليزي</p></div>",
+    unsafe_allow_html=True,
+)
 
 st.markdown(
     f'<div class="disclaimer-box">⚠️ {config.DISCLAIMER_AR}<br>'
@@ -86,7 +116,16 @@ for message in st.session_state.messages:
                     else:
                         st.markdown(f'<div class="source-box">- {label}</div>', unsafe_allow_html=True)
 
-question = st.chat_input("اكتب سؤالك هنا…")
+if not st.session_state.messages:
+    st.write("جرّب تسأل:")
+    cols = st.columns(3)
+    suggestions = ["ما هي أعراض الربو؟", "ما هي أعراض الالتهاب الرئوي؟", "إمتى أروح الطوارئ؟"]
+    for col, text in zip(cols, suggestions):
+        if col.button(text, use_container_width=True):
+            st.session_state.pending_question = text
+            st.rerun()
+
+question = st.chat_input("اكتب سؤالك هنا…") or st.session_state.pop("pending_question", None)
 
 if question:
     asked = sum(1 for m in st.session_state.messages if m["role"] == "user")
