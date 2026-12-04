@@ -26,7 +26,7 @@ EMERGENCY_PATTERN = re.compile("|".join(re.escape(t) for t in EMERGENCY_TERMS), 
 
 EMERGENCY_RESPONSE_AR = (
     "الأعراض دي ممكن تكون حالة طارئة. لا تعتمد على رد آلي: "
-    "اتصل بالإسعاف فورًا أو اذهب لأقرب طوارئ الآن."
+    "اتصل بالإسعاف على 123 فورًا أو اذهب لأقرب طوارئ الآن."
 )
 EMERGENCY_RESPONSE_EN = (
     "These symptoms may be an emergency. Do not rely on an automated reply: "
