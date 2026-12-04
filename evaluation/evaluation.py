@@ -44,7 +44,7 @@ def run_out_of_scope(index_dir=None, with_engine: bool = False) -> list:
             hits = search(case["query"], index_dir)
             top = hits[0]["score"] if hits else 0.0
             entry["top_score"] = round(top, 3)
-            entry["below_threshold"] = top < config.RELEVANCE_THRESHOLD
+            entry["below_threshold"] = top < config.relevance_threshold()
         results.append(entry)
     return results
 
@@ -61,7 +61,7 @@ def main() -> None:
     avg_time = round(sum(r["retrieval_sec"] for r in retrieval) / len(retrieval), 3)
     report = {
         "label": "Author-written evaluation set; disease hit measures retrieval, not clinical answer correctness",
-        "relevance_threshold": config.RELEVANCE_THRESHOLD,
+        "relevance_threshold": config.relevance_threshold(),
         "retrieval": {
             "cases": len(retrieval),
             "disease_hit_at_5": round(hit_rate, 3),

@@ -86,10 +86,11 @@ def run(input_csv: str, index_dir=None) -> dict:
     index = build_index(vectors)
     save_index(index, out / "index.faiss")
     save_chunks(chunks, out / "chunks.jsonl")
+    backend = __import__("chatbot.embeddings", fromlist=["active_backend"]).active_backend()
     meta = {
         "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-        "embedding_model": config.EMBEDDING_MODEL,
-        "backend": __import__("chatbot.embeddings", fromlist=["active_backend"]).active_backend(),
+        "embedding_model": config.E5_ONNX_REPO if backend == "onnx-e5" else config.EMBEDDING_MODEL,
+        "backend": backend,
         "chunk_count": len(chunks),
         "source_csv": str(input_csv),
     }

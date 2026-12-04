@@ -23,11 +23,43 @@ ALIASES = {
     "الجيوب الأنفية": "sinusitis", "الجيوب الانفية": "sinusitis",
     "السل": "tuberculosis", "الدرن": "tuberculosis",
     "الانسداد الرئوي": "COPD chronic obstructive pulmonary disease",
+    "انسداد الرئة": "COPD chronic obstructive pulmonary disease",
+    "التهاب الرئة": "pneumonia",
     "استرواح": "pneumothorax",
     "أعراض": "symptoms", "اعراض": "symptoms",
     "أسبابه": "causes", "اسبابه": "causes", "أسباب": "causes", "اسباب": "causes",
     "وقاية": "prevention", "الوقاية": "prevention",
 }
+
+
+DISEASE_ANCHORS = {
+    "الربو": "asthma",
+    "ربو": "asthma",
+    "الالتهاب الرئوي": "pneumonia",
+    "التهاب رئوي": "pneumonia",
+    "التهاب الرئة": "pneumonia",
+    "الجيوب الأنفية": "sinusitis",
+    "الجيوب الانفية": "sinusitis",
+    "السل": "tuberculosis",
+    "الدرن": "tuberculosis",
+    "الانسداد الرئوي": "chronic obstructive",
+    "انسداد الرئة": "chronic obstructive",
+    "استرواح": "pneumothorax",
+    "asthma": "asthma",
+    "pneumonia": "pneumonia",
+    "sinusitis": "sinusitis",
+    "tuberculosis": "tuberculosis",
+    "copd": "chronic obstructive",
+    "pneumothorax": "pneumothorax",
+}
+
+
+def detect_disease_anchor(query: str):
+    lowered = query.lower()
+    for alias, disease in DISEASE_ANCHORS.items():
+        if re.search(r"(?<!\w)" + re.escape(alias) + r"(?!\w)", lowered):
+            return disease
+    return None
 
 
 def expand_query(query: str) -> str:
@@ -52,7 +84,9 @@ def search(query: str, index_dir=None, top_k: int = config.TOP_K) -> list:
         )
     index = load_index(directory / "index.faiss")
     chunks = load_chunks(directory / "chunks.jsonl")
-    scores, ids = index.search(embed_query(expand_query(query)), top_k)
+    anchor = detect_disease_anchor(query)
+    fetch_k = index.ntotal if anchor else top_k
+    scores, ids = index.search(embed_query(expand_query(query)), fetch_k)
     hits = []
     for score, idx in zip(scores[0], ids[0]):
         if idx < 0 or idx >= len(chunks):
@@ -64,7 +98,13 @@ def search(query: str, index_dir=None, top_k: int = config.TOP_K) -> list:
             "metadata": chunk["metadata"],
             "text": chunk["answer_chunk"],
         })
-    return hits
+    if not anchor:
+        return hits[:top_k]
+    anchored = [h for h in hits if anchor in h["metadata"]["disease_name"].lower()][:3]
+    for hit in anchored:
+        hit["anchored"] = True
+    rest = [h for h in hits if h not in anchored]
+    return (anchored + rest)[:top_k]
 
 
 def load_meta(index_dir=None) -> dict:

@@ -111,7 +111,7 @@ def answer(question: str, client=None, top_k: int = config.TOP_K, history=None) 
                 "sources": [], "elapsed_sec": round(time.time() - started, 3)}
     query = retrieval_query(question, history)
     hits = [h for h in search(query, top_k=top_k) if acceptable_hit(h)]
-    hits = [h for h in hits if h["score"] >= config.RELEVANCE_THRESHOLD]
+    hits = [h for h in hits if h.get("anchored") or h["score"] >= config.relevance_threshold()]
     if not hits:
         return {"type": "no_info",
                 "answer": config.NO_INFO_AR if arabic else config.NO_INFO_EN,

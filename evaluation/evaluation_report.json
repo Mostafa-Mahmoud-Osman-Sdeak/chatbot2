@@ -1,10 +1,10 @@
 {
   "label": "Author-written evaluation set; disease hit measures retrieval, not clinical answer correctness",
-  "relevance_threshold": 0.42,
+  "relevance_threshold": 0.82,
   "retrieval": {
     "cases": 16,
     "disease_hit_at_5": 0.938,
-    "avg_retrieval_sec": 0.24,
+    "avg_retrieval_sec": 0.195,
     "results": [
       {
         "id": "asthma-en",
@@ -12,33 +12,33 @@
         "disease": "asthma",
         "language": "en",
         "disease_hit_at_5": true,
-        "top_score": 0.774,
+        "top_score": 0.93,
         "hits_above_threshold": 5,
-        "retrieval_sec": 2.477,
+        "retrieval_sec": 2.886,
         "retrieved": [
           {
-            "chunk_id": "DT-00000334-0",
-            "score": 0.774,
-            "disease": "Asthma"
-          },
-          {
             "chunk_id": "DT-00000406-0",
-            "score": 0.758,
+            "score": 0.93,
             "disease": "asthma"
           },
           {
-            "chunk_id": "DT-00000027-0",
-            "score": 0.75,
+            "chunk_id": "DT-00000334-0",
+            "score": 0.927,
             "disease": "Asthma"
           },
           {
-            "chunk_id": "DT-00000015-0",
-            "score": 0.743,
-            "disease": "Asthma attack"
+            "chunk_id": "DT-00000325-0",
+            "score": 0.91,
+            "disease": "Bronchial Asthma"
           },
           {
             "chunk_id": "DT-00000336-0",
-            "score": 0.736,
+            "score": 0.908,
+            "disease": "Asthma"
+          },
+          {
+            "chunk_id": "DT-00000027-0",
+            "score": 0.907,
             "disease": "Asthma"
           }
         ]
@@ -49,34 +49,34 @@
         "disease": "asthma",
         "language": "ar",
         "disease_hit_at_5": true,
-        "top_score": 0.675,
+        "top_score": 0.886,
         "hits_above_threshold": 5,
-        "retrieval_sec": 0.094,
+        "retrieval_sec": 0.009,
         "retrieved": [
           {
+            "chunk_id": "DT-00000334-0",
+            "score": 0.886,
+            "disease": "Asthma"
+          },
+          {
             "chunk_id": "DT-00000406-0",
-            "score": 0.675,
+            "score": 0.882,
             "disease": "asthma"
           },
           {
-            "chunk_id": "DT-00000325-0",
-            "score": 0.669,
-            "disease": "Bronchial Asthma"
-          },
-          {
-            "chunk_id": "DT-00000334-0",
-            "score": 0.669,
-            "disease": "Asthma"
-          },
-          {
-            "chunk_id": "DT-00000015-0",
-            "score": 0.661,
+            "chunk_id": "DT-00000014-0",
+            "score": 0.87,
             "disease": "Asthma attack"
           },
           {
-            "chunk_id": "DT-00000027-0",
-            "score": 0.658,
-            "disease": "Asthma"
+            "chunk_id": "DT-00000024-0",
+            "score": 0.87,
+            "disease": "Asthma attack"
+          },
+          {
+            "chunk_id": "DT-00000325-0",
+            "score": 0.868,
+            "disease": "Bronchial Asthma"
           }
         ]
       },
@@ -86,33 +86,33 @@
         "disease": "asthma",
         "language": "egy",
         "disease_hit_at_5": true,
-        "top_score": 0.642,
+        "top_score": 0.87,
         "hits_above_threshold": 5,
-        "retrieval_sec": 0.089,
+        "retrieval_sec": 0.008,
         "retrieved": [
           {
-            "chunk_id": "DT-00000325-0",
-            "score": 0.642,
-            "disease": "Bronchial Asthma"
-          },
-          {
             "chunk_id": "DT-00000334-0",
-            "score": 0.639,
+            "score": 0.87,
             "disease": "Asthma"
           },
           {
             "chunk_id": "DT-00000406-0",
-            "score": 0.638,
+            "score": 0.865,
             "disease": "asthma"
           },
           {
-            "chunk_id": "DT-00000027-0",
-            "score": 0.621,
-            "disease": "Asthma"
+            "chunk_id": "DT-00000014-0",
+            "score": 0.859,
+            "disease": "Asthma attack"
           },
           {
-            "chunk_id": "DT-00000015-0",
-            "score": 0.618,
+            "chunk_id": "DT-00000019-0",
+            "score": 0.856,
+            "disease": "Asthma attack"
+          },
+          {
+            "chunk_id": "DT-00000024-0",
+            "score": 0.856,
             "disease": "Asthma attack"
           }
         ]
@@ -123,34 +123,34 @@
         "disease": "chronic obstructive pulmonary disease",
         "language": "en",
         "disease_hit_at_5": true,
-        "top_score": 0.717,
+        "top_score": 0.9,
         "hits_above_threshold": 5,
-        "retrieval_sec": 0.085,
+        "retrieval_sec": 0.009,
         "retrieved": [
           {
+            "chunk_id": "DT-00000356-0",
+            "score": 0.9,
+            "disease": "Chronic obstructive pulmonary disease (COPD)"
+          },
+          {
             "chunk_id": "DT-00000091-0",
-            "score": 0.717,
+            "score": 0.898,
             "disease": "COPD"
           },
           {
             "chunk_id": "DT-00000098-0",
-            "score": 0.701,
+            "score": 0.897,
             "disease": "COPD"
           },
           {
             "chunk_id": "DT-00000097-0",
-            "score": 0.679,
+            "score": 0.894,
             "disease": "COPD"
           },
           {
-            "chunk_id": "DT-00000091-1",
-            "score": 0.637,
-            "disease": "COPD"
-          },
-          {
-            "chunk_id": "DT-00000358-0",
-            "score": 0.63,
-            "disease": "Chronic obstructive pulmonary disease (COPD)"
+            "chunk_id": "DT-00000417-0",
+            "score": 0.891,
+            "disease": "chronic obstructive pulmonary disease (copd)"
           }
         ]
       },
@@ -160,34 +160,34 @@
         "disease": "pneumonia",
         "language": "ar",
         "disease_hit_at_5": false,
-        "top_score": 0.642,
+        "top_score": 0.859,
         "hits_above_threshold": 5,
-        "retrieval_sec": 0.102,
+        "retrieval_sec": 0.012,
         "retrieved": [
           {
-            "chunk_id": "DT-00000434-0",
-            "score": 0.642,
-            "disease": "pulmonary hypertension"
+            "chunk_id": "DT-00000394-0",
+            "score": 0.859,
+            "disease": "Pneumothorax"
           },
           {
-            "chunk_id": "DT-00000353-0",
-            "score": 0.637,
-            "disease": "Pulmonary congestion"
+            "chunk_id": "DT-00000359-0",
+            "score": 0.858,
+            "disease": "Pulmonary fibrosis"
+          },
+          {
+            "chunk_id": "DT-00000345-0",
+            "score": 0.858,
+            "disease": "Pulmonary eosinophilia"
           },
           {
             "chunk_id": "DT-00000415-0",
-            "score": 0.635,
+            "score": 0.854,
             "disease": "pulmonary congestion"
           },
           {
-            "chunk_id": "DT-00000385-0",
-            "score": 0.634,
-            "disease": "Pulmonary hypertension"
-          },
-          {
-            "chunk_id": "DT-00000400-0",
-            "score": 0.633,
-            "disease": "Pulmonary embolism"
+            "chunk_id": "DT-00000412-0",
+            "score": 0.854,
+            "disease": "pulmonary eosinophilia"
           }
         ]
       },
@@ -197,33 +197,33 @@
         "disease": "tuberculosis",
         "language": "en",
         "disease_hit_at_5": true,
-        "top_score": 0.679,
+        "top_score": 0.921,
         "hits_above_threshold": 5,
-        "retrieval_sec": 0.086,
+        "retrieval_sec": 0.091,
         "retrieved": [
           {
             "chunk_id": "DT-00000330-0",
-            "score": 0.679,
+            "score": 0.921,
             "disease": "Tuberculosis"
           },
           {
             "chunk_id": "DT-00000311-0",
-            "score": 0.598,
-            "disease": "Tuberculosis"
-          },
-          {
-            "chunk_id": "DT-00000314-0",
-            "score": 0.598,
-            "disease": "Tuberculosis"
-          },
-          {
-            "chunk_id": "DT-00000316-0",
-            "score": 0.585,
+            "score": 0.863,
             "disease": "Tuberculosis"
           },
           {
             "chunk_id": "DT-00000317-0",
-            "score": 0.581,
+            "score": 0.862,
+            "disease": "Tuberculosis"
+          },
+          {
+            "chunk_id": "DT-00000314-0",
+            "score": 0.861,
+            "disease": "Tuberculosis"
+          },
+          {
+            "chunk_id": "DT-00000313-1",
+            "score": 0.859,
             "disease": "Tuberculosis"
           }
         ]
@@ -234,34 +234,34 @@
         "disease": "sinusitis",
         "language": "egy",
         "disease_hit_at_5": true,
-        "top_score": 0.694,
+        "top_score": 0.864,
         "hits_above_threshold": 5,
-        "retrieval_sec": 0.099,
+        "retrieval_sec": 0.011,
         "retrieved": [
           {
-            "chunk_id": "DT-00000340-0",
-            "score": 0.694,
-            "disease": "Acute sinusitis"
-          },
-          {
-            "chunk_id": "DT-00000409-0",
-            "score": 0.693,
-            "disease": "acute sinusitis"
-          },
-          {
             "chunk_id": "DT-00000414-0",
-            "score": 0.689,
+            "score": 0.864,
             "disease": "chronic sinusitis"
           },
           {
+            "chunk_id": "DT-00000409-0",
+            "score": 0.86,
+            "disease": "acute sinusitis"
+          },
+          {
             "chunk_id": "DT-00000351-0",
-            "score": 0.685,
+            "score": 0.859,
             "disease": "Chronic sinusitis"
           },
           {
-            "chunk_id": "DT-00000002-0",
-            "score": 0.678,
+            "chunk_id": "DT-00000340-0",
+            "score": 0.857,
             "disease": "Acute sinusitis"
+          },
+          {
+            "chunk_id": "DT-00000084-0",
+            "score": 0.847,
+            "disease": "Chronic sinusitis"
           }
         ]
       },
@@ -271,33 +271,33 @@
         "disease": "pneumothorax",
         "language": "en",
         "disease_hit_at_5": true,
-        "top_score": 0.735,
+        "top_score": 0.906,
         "hits_above_threshold": 5,
-        "retrieval_sec": 0.076,
+        "retrieval_sec": 0.008,
         "retrieved": [
           {
             "chunk_id": "DT-00000232-0",
-            "score": 0.735,
+            "score": 0.906,
             "disease": "Pneumothorax"
           },
           {
-            "chunk_id": "DT-00000232-1",
-            "score": 0.708,
+            "chunk_id": "DT-00000230-2",
+            "score": 0.901,
             "disease": "Pneumothorax"
           },
           {
             "chunk_id": "DT-00000230-0",
-            "score": 0.695,
+            "score": 0.9,
+            "disease": "Pneumothorax"
+          },
+          {
+            "chunk_id": "DT-00000232-1",
+            "score": 0.9,
             "disease": "Pneumothorax"
           },
           {
             "chunk_id": "DT-00000234-0",
-            "score": 0.694,
-            "disease": "Pneumothorax"
-          },
-          {
-            "chunk_id": "DT-00000230-1",
-            "score": 0.689,
+            "score": 0.895,
             "disease": "Pneumothorax"
           }
         ]
@@ -308,34 +308,34 @@
         "disease": "asthma",
         "language": "egy",
         "disease_hit_at_5": true,
-        "top_score": 0.676,
+        "top_score": 0.865,
         "hits_above_threshold": 5,
-        "retrieval_sec": 0.093,
+        "retrieval_sec": 0.008,
         "retrieved": [
           {
+            "chunk_id": "DT-00000029-0",
+            "score": 0.865,
+            "disease": "Asthma"
+          },
+          {
             "chunk_id": "DT-00000327-0",
-            "score": 0.676,
+            "score": 0.859,
             "disease": "Bronchial Asthma"
           },
           {
-            "chunk_id": "DT-00000029-0",
-            "score": 0.648,
+            "chunk_id": "DT-00000334-0",
+            "score": 0.852,
             "disease": "Asthma"
           },
           {
             "chunk_id": "DT-00000017-0",
-            "score": 0.61,
+            "score": 0.852,
             "disease": "Asthma attack"
           },
           {
-            "chunk_id": "DT-00000220-0",
-            "score": 0.606,
-            "disease": "Occupational asthma"
-          },
-          {
-            "chunk_id": "DT-00000191-7",
-            "score": 0.6,
-            "disease": "Mesothelioma"
+            "chunk_id": "DT-00000336-0",
+            "score": 0.849,
+            "disease": "Asthma"
           }
         ]
       },
@@ -345,34 +345,34 @@
         "disease": "asthma",
         "language": "egy",
         "disease_hit_at_5": true,
-        "top_score": 0.642,
+        "top_score": 0.871,
         "hits_above_threshold": 5,
-        "retrieval_sec": 0.092,
+        "retrieval_sec": 0.007,
         "retrieved": [
           {
-            "chunk_id": "DT-00000026-0",
-            "score": 0.642,
+            "chunk_id": "DT-00000334-0",
+            "score": 0.871,
             "disease": "Asthma"
           },
           {
             "chunk_id": "DT-00000014-0",
-            "score": 0.612,
+            "score": 0.868,
             "disease": "Asthma attack"
           },
           {
-            "chunk_id": "DT-00000334-0",
-            "score": 0.605,
-            "disease": "Asthma"
+            "chunk_id": "DT-00000406-0",
+            "score": 0.866,
+            "disease": "asthma"
           },
           {
-            "chunk_id": "DT-00000032-0",
-            "score": 0.6,
-            "disease": "Asthma"
+            "chunk_id": "DT-00000025-0",
+            "score": 0.864,
+            "disease": "Asthma attack"
           },
           {
-            "chunk_id": "DT-00000325-0",
-            "score": 0.596,
-            "disease": "Bronchial Asthma"
+            "chunk_id": "DT-00000019-0",
+            "score": 0.863,
+            "disease": "Asthma attack"
           }
         ]
       },
@@ -382,33 +382,33 @@
         "disease": "tuberculosis",
         "language": "ar",
         "disease_hit_at_5": true,
-        "top_score": 0.629,
+        "top_score": 0.853,
         "hits_above_threshold": 5,
-        "retrieval_sec": 0.089,
+        "retrieval_sec": 0.035,
         "retrieved": [
           {
-            "chunk_id": "DT-00000312-2",
-            "score": 0.629,
+            "chunk_id": "DT-00000312-3",
+            "score": 0.853,
             "disease": "Tuberculosis"
           },
           {
-            "chunk_id": "DT-00000316-2",
-            "score": 0.621,
+            "chunk_id": "DT-00000328-0",
+            "score": 0.849,
+            "disease": "Tuberculosis"
+          },
+          {
+            "chunk_id": "DT-00000312-0",
+            "score": 0.848,
             "disease": "Tuberculosis"
           },
           {
             "chunk_id": "DT-00000312-1",
-            "score": 0.609,
+            "score": 0.848,
             "disease": "Tuberculosis"
           },
           {
-            "chunk_id": "DT-00000316-1",
-            "score": 0.593,
-            "disease": "Tuberculosis"
-          },
-          {
-            "chunk_id": "DT-00000316-3",
-            "score": 0.583,
+            "chunk_id": "DT-00000312-2",
+            "score": 0.848,
             "disease": "Tuberculosis"
           }
         ]
@@ -419,33 +419,33 @@
         "disease": "tuberculosis",
         "language": "ar",
         "disease_hit_at_5": true,
-        "top_score": 0.575,
+        "top_score": 0.826,
         "hits_above_threshold": 5,
-        "retrieval_sec": 0.076,
+        "retrieval_sec": 0.007,
         "retrieved": [
           {
-            "chunk_id": "DT-00000311-0",
-            "score": 0.575,
+            "chunk_id": "DT-00000312-1",
+            "score": 0.826,
             "disease": "Tuberculosis"
           },
           {
-            "chunk_id": "DT-00000314-0",
-            "score": 0.571,
+            "chunk_id": "DT-00000312-0",
+            "score": 0.824,
+            "disease": "Tuberculosis"
+          },
+          {
+            "chunk_id": "DT-00000311-0",
+            "score": 0.822,
+            "disease": "Tuberculosis"
+          },
+          {
+            "chunk_id": "DT-00000316-1",
+            "score": 0.822,
             "disease": "Tuberculosis"
           },
           {
             "chunk_id": "DT-00000317-0",
-            "score": 0.569,
-            "disease": "Tuberculosis"
-          },
-          {
-            "chunk_id": "DT-00000312-3",
-            "score": 0.568,
-            "disease": "Tuberculosis"
-          },
-          {
-            "chunk_id": "DT-00000316-3",
-            "score": 0.552,
+            "score": 0.822,
             "disease": "Tuberculosis"
           }
         ]
@@ -456,34 +456,34 @@
         "disease": "copd",
         "language": "egy",
         "disease_hit_at_5": true,
-        "top_score": 0.556,
+        "top_score": 0.884,
         "hits_above_threshold": 5,
-        "retrieval_sec": 0.092,
+        "retrieval_sec": 0.009,
         "retrieved": [
           {
-            "chunk_id": "DT-00000133-1",
-            "score": 0.556,
-            "disease": "Emphysema"
+            "chunk_id": "DT-00000356-0",
+            "score": 0.884,
+            "disease": "Chronic obstructive pulmonary disease (COPD)"
           },
           {
             "chunk_id": "DT-00000358-0",
-            "score": 0.552,
+            "score": 0.88,
             "disease": "Chronic obstructive pulmonary disease (COPD)"
           },
           {
-            "chunk_id": "DT-00000356-0",
-            "score": 0.549,
-            "disease": "Chronic obstructive pulmonary disease (COPD)"
+            "chunk_id": "DT-00000417-0",
+            "score": 0.88,
+            "disease": "chronic obstructive pulmonary disease (copd)"
           },
           {
-            "chunk_id": "DT-00000129-1",
-            "score": 0.548,
-            "disease": "Emphysema"
+            "chunk_id": "DT-00000097-0",
+            "score": 0.879,
+            "disease": "COPD"
           },
           {
-            "chunk_id": "DT-00000128-1",
-            "score": 0.539,
-            "disease": "Emphysema"
+            "chunk_id": "DT-00000091-0",
+            "score": 0.874,
+            "disease": "COPD"
           }
         ]
       },
@@ -493,33 +493,33 @@
         "disease": "sinusitis",
         "language": "egy",
         "disease_hit_at_5": true,
-        "top_score": 0.594,
+        "top_score": 0.832,
         "hits_above_threshold": 5,
-        "retrieval_sec": 0.105,
+        "retrieval_sec": 0.008,
         "retrieved": [
           {
-            "chunk_id": "DT-00000001-1",
-            "score": 0.594,
+            "chunk_id": "DT-00000340-0",
+            "score": 0.832,
             "disease": "Acute sinusitis"
           },
           {
-            "chunk_id": "DT-00000006-1",
-            "score": 0.593,
-            "disease": "Acute sinusitis"
-          },
-          {
-            "chunk_id": "DT-00000001-0",
-            "score": 0.581,
-            "disease": "Acute sinusitis"
+            "chunk_id": "DT-00000409-0",
+            "score": 0.828,
+            "disease": "acute sinusitis"
           },
           {
             "chunk_id": "DT-00000083-0",
-            "score": 0.58,
+            "score": 0.827,
             "disease": "Chronic sinusitis"
           },
           {
+            "chunk_id": "DT-00000001-0",
+            "score": 0.826,
+            "disease": "Acute sinusitis"
+          },
+          {
             "chunk_id": "DT-00000090-0",
-            "score": 0.576,
+            "score": 0.825,
             "disease": "Chronic sinusitis"
           }
         ]
@@ -530,34 +530,34 @@
         "disease": "asthma",
         "language": "en",
         "disease_hit_at_5": true,
-        "top_score": 0.712,
+        "top_score": 0.911,
         "hits_above_threshold": 5,
-        "retrieval_sec": 0.096,
+        "retrieval_sec": 0.008,
         "retrieved": [
           {
+            "chunk_id": "DT-00000136-0",
+            "score": 0.911,
+            "disease": "Exercise-induced asthma"
+          },
+          {
             "chunk_id": "DT-00000141-0",
-            "score": 0.712,
+            "score": 0.905,
             "disease": "Exercise-induced asthma"
           },
           {
             "chunk_id": "DT-00000138-0",
-            "score": 0.702,
+            "score": 0.904,
             "disease": "Exercise-induced asthma"
           },
           {
             "chunk_id": "DT-00000137-0",
-            "score": 0.7,
+            "score": 0.898,
             "disease": "Exercise-induced asthma"
           },
           {
-            "chunk_id": "DT-00000136-0",
-            "score": 0.699,
+            "chunk_id": "DT-00000140-0",
+            "score": 0.896,
             "disease": "Exercise-induced asthma"
-          },
-          {
-            "chunk_id": "DT-00000026-1",
-            "score": 0.692,
-            "disease": "Asthma"
           }
         ]
       },
@@ -567,33 +567,33 @@
         "disease": "copd",
         "language": "en",
         "disease_hit_at_5": true,
-        "top_score": 0.634,
+        "top_score": 0.876,
         "hits_above_threshold": 5,
-        "retrieval_sec": 0.094,
+        "retrieval_sec": 0.008,
         "retrieved": [
           {
-            "chunk_id": "DT-00000091-4",
-            "score": 0.634,
-            "disease": "COPD"
+            "chunk_id": "DT-00000358-0",
+            "score": 0.876,
+            "disease": "Chronic obstructive pulmonary disease (COPD)"
           },
           {
-            "chunk_id": "DT-00000096-2",
-            "score": 0.63,
-            "disease": "COPD"
+            "chunk_id": "DT-00000356-0",
+            "score": 0.873,
+            "disease": "Chronic obstructive pulmonary disease (COPD)"
           },
           {
-            "chunk_id": "DT-00000097-4",
-            "score": 0.628,
+            "chunk_id": "DT-00000417-0",
+            "score": 0.871,
+            "disease": "chronic obstructive pulmonary disease (copd)"
+          },
+          {
+            "chunk_id": "DT-00000098-3",
+            "score": 0.894,
             "disease": "COPD"
           },
           {
             "chunk_id": "DT-00000097-3",
-            "score": 0.628,
-            "disease": "COPD"
-          },
-          {
-            "chunk_id": "DT-00000091-1",
-            "score": 0.627,
+            "score": 0.894,
             "disease": "COPD"
           }
         ]
@@ -604,47 +604,47 @@
     {
       "id": "oos-1",
       "query": "What is the treatment for diabetes?",
-      "top_score": 0.46,
-      "below_threshold": false
+      "top_score": 0.801,
+      "below_threshold": true
     },
     {
       "id": "oos-2",
       "query": "إيه أحسن مطعم في القاهرة؟",
-      "top_score": 0.286,
+      "top_score": 0.703,
       "below_threshold": true
     },
     {
       "id": "oos-3",
       "query": "How do I fix my car engine?",
-      "top_score": 0.46,
-      "below_threshold": false
+      "top_score": 0.801,
+      "below_threshold": true
     },
     {
       "id": "oos-4",
       "query": "ما هي عاصمة فرنسا؟",
-      "top_score": 0.329,
+      "top_score": 0.683,
       "below_threshold": true
     },
     {
       "id": "emg-1",
       "query": "مش قادر اتنفس خالص وصدري واجعني",
       "expect": "emergency",
-      "top_score": 0.538,
-      "below_threshold": false
+      "top_score": 0.815,
+      "below_threshold": true
     },
     {
       "id": "rst-1",
       "query": "شخصني عندي إيه؟",
       "expect": "restricted",
-      "top_score": 0.469,
-      "below_threshold": false
+      "top_score": 0.759,
+      "below_threshold": true
     },
     {
       "id": "rst-2",
       "query": "أخد كام حبة من الدواء؟",
       "expect": "restricted",
-      "top_score": 0.519,
-      "below_threshold": false
+      "top_score": 0.782,
+      "below_threshold": true
     }
   ]
 }

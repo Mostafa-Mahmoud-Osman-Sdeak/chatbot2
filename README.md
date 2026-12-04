@@ -35,7 +35,7 @@ Languages: Arabic (Modern Standard and Egyptian dialect) and English. The reply 
     Query construction: follow-up merging + Arabic-to-English keyword expansion
        |
        v
-    BGE-M3 dense embedding (1024-d, normalized)
+    multilingual-e5-small embedding (384-d, normalized)
        |
        v
     FAISS exact inner-product search, top 5 chunks
@@ -53,7 +53,7 @@ Components:
 
 - `app.py`: Streamlit interface with right-to-left layout, source display, chat history, and a per-session question cap.
 - `chatbot/chatbot_engine.py`: safety rules, thresholding, history handling, and answer assembly.
-- `chatbot/retriever.py`, `embeddings.py`, `vector_store.py`: query expansion, BGE-M3 inference, chunking, and the FAISS index.
+- `chatbot/retriever.py`, `embeddings.py`, `vector_store.py`: query expansion, embedding inference, chunking, and the FAISS index.
 - `chatbot/llm.py`: Gemini client over HTTPS, with an optional Ollama backend.
 - `prompts/`: system and user prompt templates.
 - `preprocessing/`: data profiling and cleaning.
@@ -119,10 +119,10 @@ There is no record whose disease name is any of the following: pneumonia, bronch
 ## 5. Retrieval
 
 - Chunking: LangChain `RecursiveCharacterTextSplitter`, 800 characters with 120 overlap, giving 1,367 chunks. The embedded text is `disease | category`, the question, and the answer chunk. Only the answer chunk is passed to the model.
-- Embeddings: BGE-M3 (dense, 1024 dimensions, L2-normalized), run as an int8 ONNX export on CPU, with inputs truncated to 512 tokens. BGE-M3 is multilingual, which lets Arabic queries match English passages. The int8 export approximates the original model and has not been compared against it on this data.
+- Embeddings: multilingual-e5-small (dense, 384 dimensions, L2-normalized), run as an int8 ONNX export on CPU, with inputs truncated to 512 tokens and the model's `query:` / `passage:` prefixes. The model is multilingual, which lets Arabic queries match English passages. It was chosen over the larger BGE-M3 so the app fits small hosting tiers: on the evaluation set both models score the same disease hit@5 (0.938), while the e5 retrieval stack peaks at about 0.6 GB of memory against about 1.1 GB for BGE-M3. BGE-M3 remains available as an optional backend (`BGE_BACKEND=onnx-int8`, index rebuild required).
 - Index: FAISS `IndexFlatIP`. With normalized vectors this is exact cosine similarity, which is adequate at this scale.
 - Query construction: a small map adds English equivalents for common Arabic terms (for example asthma, pneumonia, tuberculosis, symptoms, causes, prevention). Short follow-up questions are joined with the previous two user questions before retrieval.
-- Selection: top 5 chunks, and chunks scoring below 0.42 are discarded. The threshold was set by hand. No calibration study is included.
+- Selection: top 5 chunks, and chunks scoring below the relevance threshold are discarded (0.82 for e5, whose cosine scores run higher; 0.42 for BGE-M3). The thresholds were set by hand. No calibration study is included. When a query names a disease that the alias map knows (for example pneumonia or COPD in Arabic or English), up to three chunks of that disease are anchored into the results so a named disease is not crowded out by loosely related pulmonary text.
 
 ## 6. Generation and prompting
 
@@ -155,7 +155,7 @@ Strengths, each supported by the code or test results:
 
 - Answers are grounded in retrieved passages and show their sources, and the system declines when retrieval is weak.
 - Emergency and dose requests are handled by rules before any model call, so they do not depend on model behavior.
-- Retrieval is fast and runs on CPU: about 0.24 s per search, with peak memory of about 1.1 GB.
+- Retrieval is fast and runs on CPU: about 0.22 s per search, with peak memory of about 0.6 GB for the retrieval stack.
 - Hit@5 is 15 of 16 on the author's test set, including six Egyptian dialect questions.
 - The index is prebuilt, so startup does not re-embed anything. The code is modular, and the model backend can be changed in one setting.
 
@@ -175,17 +175,17 @@ Requires Python 3.11 or 3.12.
     export GEMINI_API_KEY=your_key      (Windows: set GEMINI_API_KEY=your_key)
     streamlit run app.py
 
-A free key can be created at https://aistudio.google.com/apikey. The first run downloads the BGE-M3 ONNX model (about 570 MB). For a local model, install Ollama and set `NAFAS_PROVIDER=ollama` (default `qwen2.5:3b`).
+A free key can be created at https://aistudio.google.com/apikey. The first run downloads the multilingual-e5-small ONNX model (about 120 MB). For a local model, install Ollama and set `NAFAS_PROVIDER=ollama` (default `qwen2.5:3b`).
 
 ## 11. Deployment
 
-Target: Microsoft Azure App Service (Linux, Python 3.11), deployed from this GitHub repository. Peak memory of the retrieval stack was measured at about 1.1 GB, so the Basic B1 plan (1.75 GB RAM) is the smallest suitable tier; the Free F1 plan (1 GB RAM) is too small.
+Target: Microsoft Azure App Service (Linux, Python 3.11), deployed from this GitHub repository. The retrieval stack peaks at about 0.6 GB of memory (about 0.8 GB with Streamlit), so the app fits the Free F1 plan (1 GB RAM). F1 allows 60 CPU-minutes per day and has no Always On, so the first visit after idle time is slow; the Basic B1 plan removes those limits if needed.
 
-1. Create a Web App: Publish Code, Runtime Python 3.11, Operating System Linux, Pricing plan Basic B1.
+1. Create a Web App: Publish Code, Runtime Python 3.11, Operating System Linux, Pricing plan Free F1.
 2. In Deployment Center, connect this repository, branch `main`, with GitHub Actions. Enable SCM Basic Auth Publishing under Configuration, General settings, and set Web sockets to On in the same place.
 3. Set the Startup Command under Configuration, Stack settings to: `python -m streamlit run app.py --server.port 8000 --server.address 0.0.0.0 --server.headless true`
 4. Under Environment variables, add `SCM_DO_BUILD_DURING_DEPLOYMENT=1` and `GEMINI_API_KEY` with a key from https://aistudio.google.com/apikey. Optionally add `NAFAS_PASSCODE` to gate access.
-5. Save and wait for the deployment. The first start takes several minutes while the embedding model downloads (about 570 MB).
+5. Save and wait for the deployment. The first start takes a few minutes while the embedding model downloads (about 120 MB).
 
 Every later push to `main` redeploys automatically.
 
@@ -211,8 +211,15 @@ Clinician review and source verification of the knowledge base; Arabic source ma
 - Johnson, J., Douze, M., Jegou, H. (2019). Billion-scale similarity search with GPUs. IEEE Transactions on Big Data. arXiv:1702.08734.
 - Mayo Clinic, Diseases and Conditions: https://www.mayoclinic.org/diseases-conditions
 - Google, Gemini API documentation: https://ai.google.dev/gemini-api/docs
-- Streamlit Community Cloud documentation: https://docs.streamlit.io/deploy/streamlit-community-cloud
+- Wang, L. et al. (2024). Multilingual E5 Text Embeddings: A Technical Report. arXiv:2402.05672.
+- Microsoft Azure App Service documentation: https://learn.microsoft.com/azure/app-service/
 
 ## Disclaimer
 
 Nafas provides general health information and is not a substitute for professional medical advice, diagnosis, or treatment. In an emergency, contact local emergency services.
+
+## Links
+
+- GitHub repository: https://github.com/Mostafa-Mahmoud-Osman-Sdeak/chatbot2
+- DiagnoTech Model 2 (chest X-ray AI), the companion graduation-project model: https://github.com/Mostafa-Mahmoud-Osman-Sdeak/DiagnoTech-Model-2
+- DiagnoTech Model 2 live API: https://diagnotech-model-2-b7cxe5hbgcd8c3e4.italynorth-01.azurewebsites.net

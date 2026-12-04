@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-11-24 22:31:17",
-  "embedding_model": "BAAI/bge-m3",
-  "backend": "onnx-int8",
+  "created_at": "2026-12-04 02:22:33",
+  "embedding_model": "intfloat/multilingual-e5-small",
+  "backend": "onnx-e5",
   "chunk_count": 1367,
   "source_csv": "data/processed/primary.csv",
-  "note": "Normalized BGE-M3 embeddings; int8 ONNX approximates the pytorch model closely enough for retrieval"
+  "note": "Normalized multilingual-e5-small embeddings (int8 ONNX); chosen so the app fits Azure Free F1 memory"
 }

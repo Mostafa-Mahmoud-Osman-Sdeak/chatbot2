@@ -21,7 +21,9 @@ MAX_QUESTIONS_PER_SESSION = int(os.environ.get("NAFAS_MAX_QUESTIONS", "25"))
 
 EMBEDDING_MODEL = "BAAI/bge-m3"
 ONNX_MODEL_REPO = "Teradata/bge-m3"
-EMBEDDING_BACKEND = "onnx-int8"
+E5_ONNX_REPO = "intfloat/multilingual-e5-small"
+E5_ONNX_FILE = "onnx/model_qint8_avx512_vnni.onnx"
+EMBEDDING_BACKEND = "onnx-e5"
 DEVICE = "cpu"
 BATCH_SIZE = 8
 
@@ -30,6 +32,11 @@ CHUNK_OVERLAP = 120
 
 TOP_K = 5
 RELEVANCE_THRESHOLD = 0.42
+
+
+def relevance_threshold() -> float:
+    backend = os.environ.get("BGE_BACKEND", EMBEDDING_BACKEND)
+    return 0.82 if backend == "onnx-e5" else RELEVANCE_THRESHOLD
 
 MAX_QUESTION_CHARS = 2000
 MAX_HISTORY_MESSAGES = 6
