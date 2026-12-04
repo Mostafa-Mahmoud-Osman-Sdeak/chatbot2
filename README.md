@@ -4,6 +4,8 @@ Nafas answers questions about respiratory diseases in Arabic (Modern Standard an
 
 Status: research prototype. The knowledge base has not been reviewed by a clinician, and the system must not be used for medical decisions.
 
+Live demo (Azure): https://nafas-chatbot-fdc6fuejbpcvffee.italynorth-01.azurewebsites.net
+
 ## 1. What the chatbot does
 
 For each question the system does the following, in order.
