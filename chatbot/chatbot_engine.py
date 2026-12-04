@@ -39,6 +39,28 @@ MEDICATION_REQUEST = re.compile(
 DIAGNOSIS_REQUEST = re.compile(
     r"شخصني|شخّصني|عندي مرض ايه|عندي مرض إيه|diagnose me|tell me my diagnosis", re.I)
 
+GUIDANCE_PATTERN = re.compile(
+    r"أروح الطوارئ|اروح الطوارئ|روح الطوارئ|أروح المستشفى|اروح المستشفى|الطوارئ امتى|الطوارئ إمتى|"
+    r"إمتى أروح|امتى اروح|امتى أروح|when should i go to the emergency|when to go to the emergency|"
+    r"go to the emergency room|go to hospital|emergency room", re.I)
+
+GUIDANCE_RESPONSE_AR = (
+    "روح الطوارئ فورًا أو اتصل بالإسعاف على 123 لو عندك أي علامة من دول: "
+    "صعوبة شديدة في التنفس أو صفير بيزيد، ألم أو ضغط في الصدر، شفايف أو وش أزرق، "
+    "كحة بدم، دوخة شديدة أو إغماء، أو إنك مش قادر تتكلم جملة كاملة من ضيق النفس. "
+    "دي علامات خطر ومينفعش تستنى عليها. لو الأعراض أخف من كده، الأفضل تكشف عند دكتور صدر في أقرب وقت."
+)
+GUIDANCE_RESPONSE_EN = (
+    "Go to the emergency room now or call emergency services if you have any of these: "
+    "severe difficulty breathing or worsening wheeze, chest pain or pressure, blue lips or face, "
+    "coughing blood, severe dizziness or fainting, or being unable to speak a full sentence because of breathlessness. "
+    "These are danger signs and should not wait. For milder symptoms, see a chest doctor as soon as you can."
+)
+
+
+def detect_guidance(text: str) -> bool:
+    return bool(GUIDANCE_PATTERN.search(text))
+
 
 def detect_emergency(text: str) -> bool:
     return bool(EMERGENCY_PATTERN.search(text))
@@ -103,6 +125,10 @@ def answer(question: str, client=None, top_k: int = config.TOP_K, history=None) 
     if detect_emergency(question):
         return {"type": "emergency",
                 "answer": EMERGENCY_RESPONSE_AR if arabic else EMERGENCY_RESPONSE_EN,
+                "sources": [], "elapsed_sec": round(time.time() - started, 3)}
+    if detect_guidance(question):
+        return {"type": "guidance",
+                "answer": GUIDANCE_RESPONSE_AR if arabic else GUIDANCE_RESPONSE_EN,
                 "sources": [], "elapsed_sec": round(time.time() - started, 3)}
     if restricted_request(question):
         return {"type": "restricted",
