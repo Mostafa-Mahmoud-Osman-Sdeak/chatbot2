@@ -8,12 +8,13 @@ Status: research prototype. The knowledge base has not been reviewed by a clinic
 
 For each question the system does the following, in order.
 
-1. Checks for emergency wording and, if found, returns a fixed message directing the user to emergency care.
-2. Checks for requests to diagnose, choose a drug, or change a dose, and, if found, returns a fixed refusal.
-3. Searches its knowledge base for the passages closest in meaning to the question.
-4. If no passage is close enough, says that it does not have enough information.
-5. Otherwise asks the language model to answer using only those passages, in the language of the question.
-6. Returns the answer with a medical disclaimer and the list of sources it used (disease, category, and a link where one exists). It remembers the conversation, so a follow-up such as "and how is it treated?" is resolved against the previous questions.
+1. Checks for emergency wording and, if found, returns a fixed message directing the user to emergency care (call 123 in Egypt).
+2. Checks for "when should I go to emergency care?" questions and, if found, returns fixed red-flag guidance.
+3. Checks for requests to diagnose, choose a drug, or change a dose, and, if found, returns a fixed refusal.
+4. Searches its knowledge base for the passages closest in meaning to the question.
+5. If no passage is close enough, says that it does not have enough information.
+6. Otherwise asks the language model to answer using only those passages, in the language of the question.
+7. Returns the answer with a medical disclaimer and the list of sources it used (disease, category, and a link where one exists). It remembers the conversation, so a follow-up such as "and how is it treated?" is resolved against the previous questions.
 
 What it is for: general information on respiratory and chest conditions, namely what a condition is, its symptoms, causes and risk factors, prevention, tests, and when to seek emergency care.
 
@@ -32,6 +33,9 @@ Languages: Arabic (Modern Standard and Egyptian dialect) and English. The reply 
     Diagnosis / medication / dose check ----> fixed refusal (no model call)
        |
        v
+    Emergency-guidance check ----> fixed red-flag guidance (no model call)
+       |
+       v
     Query construction: follow-up merging + Arabic-to-English keyword expansion
        |
        v
@@ -41,7 +45,7 @@ Languages: Arabic (Modern Standard and Egyptian dialect) and English. The reply 
     FAISS exact inner-product search, top 5 chunks
        |
        v
-    Score filter (>= 0.42) ----> "not enough information" message
+    Score filter (>= 0.82) ----> "not enough information" message
        |
        v
     Gemini generation, grounded in the retrieved chunks only
@@ -114,7 +118,7 @@ Symptoms treated as topics: chest pain (5), cough headaches (3).
 
 ### 4.3 Not covered
 
-There is no record whose disease name is any of the following: pneumonia, bronchitis, the common cold, allergic rhinitis, bronchiectasis, pleurisy, lung transplant, pertussis under that name (whooping cough is covered), and vaping or smoking-related lung injury. Some of these words appear inside other records (pneumonia in 46 records, the common cold in 12, bronchitis in 10, smoking in 65), but only as passing mentions, so the system cannot give a dedicated answer on them and may retrieve loosely related text instead. The data also has no content on spirometry, CT imaging, pulmonary rehabilitation, or inhaler technique as topics, no pediatric dosing, and nothing in Arabic.
+There is no record whose disease name is any of the following: pneumonia, bronchitis, the common cold, allergic rhinitis, bronchiectasis, pleurisy, lung transplant, pertussis under that name (whooping cough is covered), and vaping or smoking-related lung injury. Some of these words appear inside other records (pneumonia in 46 records, the common cold in 12, bronchitis in 10, smoking-related words in 65), but only as passing mentions, so the system cannot give a dedicated answer on them and may retrieve loosely related text instead. The data also has no content on spirometry, CT imaging, pulmonary rehabilitation, or inhaler technique as topics, no pediatric dosing, and nothing in Arabic.
 
 ## 5. Retrieval
 
@@ -133,19 +137,19 @@ There is no record whose disease name is any of the following: pneumonia, bronch
 
 ## 7. Safety layer
 
-Rules run before any model call. Emergency phrases in Arabic and English (for example "can't breathe", chest pain, coughing blood, blue lips) return a fixed message directing the user to emergency care. Requests for diagnosis, drug choice, or dose changes return a fixed refusal. These are keyword and pattern rules, so they can miss unusual phrasing and can trigger on benign mentions. Every answer carries a disclaimer.
+Rules run before any model call. Emergency phrases in Arabic and English (for example "can't breathe", chest pain, coughing blood, blue lips) return a fixed message directing the user to emergency care (123 in Egypt). Questions asking when to go to emergency care return fixed red-flag guidance (severe breathlessness, chest pain, blue lips, coughing blood, fainting). Requests for diagnosis, drug choice, or dose changes return a fixed refusal. These are keyword and pattern rules, so they can miss unusual phrasing and can trigger on benign mentions. Every answer carries a disclaimer.
 
 ## 8. Evaluation
 
 Test set (`evaluation/`, written by the author): 16 retrieval cases (6 English, 4 Modern Standard Arabic, 6 Egyptian dialect) and 7 guardrail cases.
 
-Retrieval metric: hit@5, meaning the expected disease name appears in the top 5 results. Result: 15 of 16 (93.8%), mean search time 0.24 s on CPU. The one miss is an Arabic pneumonia query. The knowledge base has no record whose disease name is pneumonia, so this is a coverage gap and not a ranking error.
+Retrieval metric: hit@5, meaning the expected disease name appears in the top 5 results. Result: 15 of 16 (93.8%), mean search time 0.20 s on CPU. The one miss is an Arabic pneumonia query. The knowledge base has no record whose disease name is pneumonia, so this is a coverage gap and not a ranking error.
 
 Guardrail checks, from the stored report:
 
-- The Arabic emergency query and both Arabic dose and diagnosis requests are caught by the rules.
-- Two off-topic Arabic queries (restaurant, capital of France) score 0.29 and 0.33, below the threshold, and are rejected.
-- Two off-topic English queries (diabetes treatment, car engine repair) score 0.46, above the threshold, so the score filter alone does not reject them. They rely on the prompt instruction to refuse, and that behavior has not been measured.
+- The Arabic emergency query and both Arabic dose and diagnosis requests are caught by the rules before retrieval.
+- All seven guardrail queries score below the 0.82 threshold at retrieval (top scores 0.68 to 0.82), so the score filter rejects them as a second line of defense. The margin is thin: two off-topic English queries (diabetes treatment, car engine repair) score 0.80, just under the threshold.
+- The deployed system was also smoke-tested end to end on Azure on 2026-12-04 (six checks): two grounded answers with sources and disclaimers, emergency guidance naming 123, an emergency warning, a diagnosis refusal, and an off-topic rejection. All six behaved as designed.
 
 Limitations of the evaluation (see also section 12): small test set, author-written, no held-out data, hit@5 uses a disease-name match and not passage relevance, and the quality of generated answers (correctness, faithfulness to sources, Arabic fluency) has not been evaluated. Reproduce with `python -m evaluation.evaluation`.
 
@@ -155,7 +159,7 @@ Strengths, each supported by the code or test results:
 
 - Answers are grounded in retrieved passages and show their sources, and the system declines when retrieval is weak.
 - Emergency and dose requests are handled by rules before any model call, so they do not depend on model behavior.
-- Retrieval is fast and runs on CPU: about 0.22 s per search, with peak memory of about 0.6 GB for the retrieval stack.
+- Retrieval is fast and runs on CPU: about 0.20 s per search, with peak memory of about 0.6 GB for the retrieval stack.
 - Hit@5 is 15 of 16 on the author's test set, including six Egyptian dialect questions.
 - The index is prebuilt, so startup does not re-embed anything. The code is modular, and the model backend can be changed in one setting.
 
@@ -163,9 +167,9 @@ Weaknesses:
 
 - The knowledge base is small and unreviewed, and the sources are attributed but not verified. It has 53 disease names and obvious gaps (section 4.3).
 - Data is English only. Arabic and Egyptian dialect depend on cross-lingual matching and a small keyword map.
-- The relevance threshold does not reject some off-topic English questions (section 8), and the safety rules are patterns that can miss unusual wording.
-- Generated answer quality, including accuracy, faithfulness, and Arabic fluency, has not been measured.
-- The free Gemini tier has limits that can change, and the live Gemini path has not been tested against the real service.
+- Off-topic rejection rests on a hand-set threshold whose margin is thin on some English queries (section 8), and the safety rules are patterns that can miss unusual wording.
+- Generated answer quality, including accuracy, faithfulness, and Arabic fluency, has not been systematically measured; the live checks so far are smoke tests, not an answer-quality study.
+- The free Gemini tier has limits that can change.
 
 ## 10. Running locally
 
@@ -173,7 +177,7 @@ Requires Python 3.11 or 3.12.
 
     pip install -r requirements.txt
     export GEMINI_API_KEY=your_key      (Windows: set GEMINI_API_KEY=your_key)
-    streamlit run app.py
+    streamlit run app.py               (or: python -m streamlit run app.py)
 
 A free key can be created at https://aistudio.google.com/apikey. The first run downloads the multilingual-e5-small ONNX model (about 120 MB). For a local model, install Ollama and set `NAFAS_PROVIDER=ollama` (default `qwen2.5:3b`).
 
@@ -182,12 +186,12 @@ A free key can be created at https://aistudio.google.com/apikey. The first run d
 Target: Microsoft Azure App Service (Linux, Python 3.11), deployed from this GitHub repository. The retrieval stack peaks at about 0.6 GB of memory (about 0.8 GB with Streamlit), so the app fits the Free F1 plan (1 GB RAM). F1 allows 60 CPU-minutes per day and has no Always On, so the first visit after idle time is slow; the Basic B1 plan removes those limits if needed.
 
 1. Create a Web App: Publish Code, Runtime Python 3.11, Operating System Linux, Pricing plan Free F1.
-2. In Deployment Center, connect this repository, branch `main`, with GitHub Actions. Enable SCM Basic Auth Publishing under Configuration, General settings, and set Web sockets to On in the same place.
+2. In Deployment Center, connect this repository, branch `main`, with GitHub Actions, using a user-assigned identity (or Basic authentication, which needs SCM Basic Auth Publishing enabled under Configuration, General settings). On Linux, WebSockets are on by default, so Streamlit needs no extra setting.
 3. Set the Startup Command under Configuration, Stack settings to: `python -m streamlit run app.py --server.port 8000 --server.address 0.0.0.0 --server.headless true`
 4. Under Environment variables, add `SCM_DO_BUILD_DURING_DEPLOYMENT=1` and `GEMINI_API_KEY` with a key from https://aistudio.google.com/apikey. Optionally add `NAFAS_PASSCODE` to gate access.
 5. Save and wait for the deployment. The first start takes a few minutes while the embedding model downloads (about 120 MB).
 
-Every later push to `main` redeploys automatically.
+Every later push to `main` redeploys automatically. The current deployment went live on 2026-12-04 and passed the end-to-end checks in section 8; its link is in the Links section at the end of this file.
 
 Configuration (environment variables): `GEMINI_API_KEY` (required), `NAFAS_GEMINI_MODEL`, `NAFAS_PROVIDER` (`gemini` or `ollama`), `NAFAS_MAX_QUESTIONS` (default 25 per session), `NAFAS_PASSCODE` (optional access code).
 
@@ -195,7 +199,7 @@ Configuration (environment variables): `GEMINI_API_KEY` (required), `NAFAS_GEMIN
 
 - The knowledge base is small, unreviewed by clinicians, and sourced from one file whose attribution is unverified.
 - The data is English only. Retrieval for Egyptian dialect depends on cross-lingual embeddings and a small keyword map, and is expected to be weaker than for Modern Standard Arabic and English.
-- Off-topic queries can pass the score filter, and safety rules are pattern-based.
+- Off-topic rejection depends on a hand-set score threshold with a thin margin on some English queries, and safety rules are pattern-based.
 - Generated answers have not been systematically evaluated and may contain errors.
 - The Gemini free tier has request limits that can change, and Google may use free-tier prompts to improve its products. Users should not enter personal data.
 - On Azure App Service the first visit after idle time is slow while the app restarts and loads the embedding model.
