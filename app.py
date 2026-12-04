@@ -119,7 +119,7 @@ for message in st.session_state.messages:
 if not st.session_state.messages:
     st.write("جرّب تسأل:")
     cols = st.columns(3)
-    suggestions = ["ما هي أعراض الربو؟", "ما هي أعراض الالتهاب الرئوي؟", "إمتى أروح الطوارئ؟"]
+    suggestions = ["ما هي أعراض الربو؟", "ما هي أعراض السل؟", "إمتى أروح الطوارئ؟"]
     for col, text in zip(cols, suggestions):
         if col.button(text, use_container_width=True):
             st.session_state.pending_question = text
