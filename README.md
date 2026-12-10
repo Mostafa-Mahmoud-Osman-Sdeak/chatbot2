@@ -134,7 +134,7 @@ In the primary tier there is no record whose disease name is pneumonia, bronchit
 
 ## 6. Generation and prompting
 
-- Model: Google Gemini (default `gemini-3.1-flash-lite`, with fallback to `gemini-2.5-flash-lite`), temperature 0.2, at most 1,024 output tokens.
+- Model: Google Gemini (default `gemini-3.5-flash-lite`, with fallback to `gemini-3.5-flash`), temperature 0.2, at most 1,024 output tokens.
 - The system prompt instructs the model to answer only from the provided sources, to say when they do not cover the question, never to diagnose or prescribe, to answer in the user's language, to cite source numbers only for supported claims, and to refuse rather than fill gaps from general knowledge.
 - Retrieved text and conversation history are labelled as untrusted data in the prompt. This reduces, but does not remove, the risk of prompt injection through content.
 - History is limited to the last 6 messages and 4,800 characters.
