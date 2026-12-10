@@ -11,8 +11,8 @@ DATASET_FILENAME = "DiagnoTech_Respiratory_All_Categories.csv"
 
 PROVIDER = os.environ.get("NAFAS_PROVIDER", "gemini")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-GEMINI_MODEL = os.environ.get("NAFAS_GEMINI_MODEL", "gemini-3.1-flash-lite")
-GEMINI_FALLBACK_MODEL = os.environ.get("NAFAS_GEMINI_FALLBACK", "gemini-2.5-flash-lite")
+GEMINI_MODEL = os.environ.get("NAFAS_GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_FALLBACK_MODEL = os.environ.get("NAFAS_GEMINI_FALLBACK", "gemini-2.0-flash")
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 OLLAMA_MODEL = os.environ.get("NAFAS_MODEL", "qwen2.5:3b")
 OLLAMA_BASE_URL = os.environ.get("NAFAS_OLLAMA_URL", "http://localhost:11434")
