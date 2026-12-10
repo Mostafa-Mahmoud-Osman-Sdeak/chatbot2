@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-04 02:22:33",
+  "created_at": "2026-12-10 02:49:15",
   "embedding_model": "intfloat/multilingual-e5-small",
   "backend": "onnx-e5",
-  "chunk_count": 1367,
-  "source_csv": "data/processed/primary.csv",
-  "note": "Normalized multilingual-e5-small embeddings (int8 ONNX); chosen so the app fits Azure Free F1 memory"
+  "chunk_count": 24957,
+  "source_csv": "data/processed/expanded.csv",
+  "build_sec": 7035.7
 }

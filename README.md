@@ -70,15 +70,15 @@ Components:
 
 Source file: `DiagnoTech_Respiratory_All_Categories.csv`, 19,607 rows, all in English. Fields: record ID, category, disease name, question, answer, source name, source URL, access date, review status.
 
-Composition: 18,957 rows from a medical multiple-choice training set and 205 from its dev set (exam questions with explanations), and 445 rows attributed to Mayo Clinic. Many exam rows are not about the respiratory system, and exam items are a poor basis for an information assistant, so they were set aside.
+Composition: 18,957 rows from a medical multiple-choice training set and 205 from its dev set (exam questions with explanations), and 445 rows attributed to Mayo Clinic. Many exam rows are not about the respiratory system. They were originally set aside; the current knowledge base includes them as a clearly unverified tier (see below), so coverage is wider and source quality is mixed.
 
 Cleaning and selection (`preprocessing/`):
 
 1. Normalize whitespace and case to build a question-answer key.
-2. Reject empty questions, answers shorter than 30 characters, and exact duplicates. Across the whole file this rejected 5,417 rows (5,044 duplicates, 373 invalid answers).
-3. Rows attributed to Mayo Clinic that pass these checks form the primary tier. All other rows (the exam items, 13,777 after rejection) are quarantined and excluded from retrieval. A keyword flag for respiratory relevance is recorded for each row but does not decide the tier.
+2. Reject empty questions, answers shorter than 30 characters, and exact duplicates. The original cleaning report recorded 5,417 rejected rows (5,044 duplicates, 373 invalid answers). Rerunning the same code on the archived copy of the file gives 5,428 rejected rows (5,040 duplicates, 388 invalid answers); the 11-row difference is in short-answer and duplicate classification between the two copies of the input file, and the published knowledge base follows the rerun.
+3. Rows attributed to Mayo Clinic that pass these checks form the primary tier (413 records). All other rows that pass the checks (the exam items, 13,766 in the rerun) form the quarantine tier. The current knowledge base includes both tiers in retrieval: primary records keep their source attribution, and quarantine records are included as unverified exam material with no source URL. A keyword flag for respiratory relevance is recorded for each row but does not decide the tier.
 
-Result: 413 records in `data/processed/primary.csv`, covering 53 distinct disease names. Some are variants of one condition (for example six asthma names and five sleep apnea names), so grouping them gives roughly 41 distinct conditions by the author's own grouping. 322 records have a source URL (42 distinct URLs). Answer text averages about 1,900 characters (median about 1,070, longest about 11,400) and is split into chunks at indexing time. No record contains Arabic text.
+Result: 14,179 records in `data/processed/expanded.csv` (413 primary records, also kept alone in `data/processed/primary.csv`, plus 13,766 quarantine records), covering 1,120 distinct disease and topic names when case is ignored. The primary tier alone covers 53 distinct disease names; some are variants of one condition (for example six asthma names and five sleep apnea names), so grouping them gives roughly 41 distinct conditions by the author's own grouping. 322 records have a source URL (42 distinct URLs), all of them in the primary tier. Answer text across the expanded base averages about 920 characters (median about 610, longest about 22,500) and is split into 24,957 chunks at indexing time. No record contains Arabic text.
 
 Every record is marked `unverified_candidate`. Source attribution comes from the original file and has not been independently checked. The raw CSV is not included; place it in `data/original/` to rerun preprocessing.
 
@@ -86,21 +86,23 @@ Every record is marked `unverified_candidate`. Source attribution comes from the
 
 ### 4.1 Records by category
 
-The 413 records fall into nine categories, shown with the number of records and the number of diseases each touches.
+The 14,179 records fall into nine categories, shown with the number of records and the number of diseases each touches. The quarantine tier contributes almost entirely to Medical Terms.
 
 - Emergency Guidance: 107 records, 45 diseases
 - Symptoms: 94 records, 52 diseases
 - Disease Information: 42 records, 42 diseases
 - Causes and Risk Factors: 41 records, 41 diseases
 - General Guidance: 38 records, 38 diseases
-- Medical Terms: 30 records, 30 diseases
+- Medical Terms: 13,796 records, 1,099 diseases
 - Medication Safety: 29 records, 10 diseases
 - Prevention: 21 records, 21 diseases
 - Medical Tests: 11 records, 5 diseases
 
-Two points matter for users. Medical Terms and Medication Safety records are generic summaries of what the source says about a condition or its medicines, not drug reference material. Medical Tests is the thinnest category, so questions about specific tests are the least likely to be answered well.
+Two points matter for users. Medical Terms is now dominated by exam-question explanations, which are unverified and written for exam candidates, not patients; Medication Safety records are generic summaries of what the source says about a condition or its medicines, not drug reference material. Medical Tests is the thinnest category, so questions about specific tests are the least likely to be answered well.
 
-### 4.2 Diseases covered (number of records)
+### 4.2 Diseases covered in the primary tier (number of records)
+
+The lists in this section describe the 413 primary records. The quarantine tier adds about 1,067 further disease and topic names, mostly exam subjects, including pneumonia (35 records), bronchiectasis (21), allergic rhinitis topics (4), and pertussis (3).
 
 Asthma family: asthma attack (12), asthma (10), occupational asthma (8), exercise-induced asthma (6), childhood asthma (6), bronchial asthma (2).
 
@@ -120,12 +122,12 @@ Symptoms treated as topics: chest pain (5), cough headaches (3).
 
 ### 4.3 Not covered
 
-There is no record whose disease name is any of the following: pneumonia, bronchitis, the common cold, allergic rhinitis, bronchiectasis, pleurisy, lung transplant, pertussis under that name (whooping cough is covered), and vaping or smoking-related lung injury. Some of these words appear inside other records (pneumonia in 46 records, the common cold in 12, bronchitis in 10, smoking-related words in 65), but only as passing mentions, so the system cannot give a dedicated answer on them and may retrieve loosely related text instead. The data also has no content on spirometry, CT imaging, pulmonary rehabilitation, or inhaler technique as topics, no pediatric dosing, and nothing in Arabic.
+In the primary tier there is no record whose disease name is pneumonia, bronchitis, the common cold, allergic rhinitis, bronchiectasis, pleurisy, lung transplant, pertussis under that name, or vaping or smoking-related lung injury. The quarantine tier adds records for some of these (pneumonia 35, bronchiectasis 21, rhinitis topics 4, pertussis 3), but as unverified exam explanations rather than patient information. Bronchitis, the common cold, pleurisy, and lung transplant still have no dedicated record in either tier. The data also has no content on spirometry, CT imaging, pulmonary rehabilitation, or inhaler technique as topics in the primary tier, no pediatric dosing, and nothing in Arabic. Because the quarantine tier covers many non-respiratory exam topics, some off-topic medical questions (for example diabetes treatment) can now retrieve exam records instead of being declined.
 
 ## 5. Retrieval
 
-- Chunking: LangChain `RecursiveCharacterTextSplitter`, 800 characters with 120 overlap, giving 1,367 chunks. The embedded text is `disease | category`, the question, and the answer chunk. Only the answer chunk is passed to the model.
-- Embeddings: multilingual-e5-small (dense, 384 dimensions, L2-normalized), run as an int8 ONNX export on CPU, with inputs truncated to 512 tokens and the model's `query:` / `passage:` prefixes. The model is multilingual, which lets Arabic queries match English passages. It was chosen over the larger BGE-M3 so the app fits small hosting tiers: on the evaluation set both models score the same disease hit@5 (0.938), while the e5 retrieval stack peaks at about 0.6 GB of memory against about 1.1 GB for BGE-M3. BGE-M3 remains available as an optional backend (`BGE_BACKEND=onnx-int8`, index rebuild required).
+- Chunking: LangChain `RecursiveCharacterTextSplitter`, 800 characters with 120 overlap, giving 24,957 chunks. The embedded text is `disease | category`, the question, and the answer chunk. Only the answer chunk is passed to the model.
+- Embeddings: multilingual-e5-small (dense, 384 dimensions, L2-normalized), run as an int8 ONNX export on CPU, with inputs truncated to 512 tokens and the model's `query:` / `passage:` prefixes. The model is multilingual, which lets Arabic queries match English passages. It was chosen over the larger BGE-M3 so the app fits small hosting tiers: on the evaluation set both models scored the same disease hit@5 (0.938) on the primary-only index, while the e5 retrieval stack peaks at about 0.6 GB of memory against about 1.1 GB for BGE-M3. BGE-M3 remains available as an optional backend (`BGE_BACKEND=onnx-int8`, index rebuild required).
 - Index: FAISS `IndexFlatIP`. With normalized vectors this is exact cosine similarity, which is adequate at this scale.
 - Query construction: a small map adds English equivalents for common Arabic terms (for example asthma, pneumonia, tuberculosis, symptoms, causes, prevention). Short follow-up questions are joined with the previous two user questions before retrieval.
 - Selection: top 5 chunks, and chunks scoring below the relevance threshold are discarded (0.82 for e5, whose cosine scores run higher; 0.42 for BGE-M3). The thresholds were set by hand. No calibration study is included. When a query names a disease that the alias map knows (for example pneumonia or COPD in Arabic or English), up to three chunks of that disease are anchored into the results so a named disease is not crowded out by loosely related pulmonary text.
@@ -145,12 +147,12 @@ Rules run before any model call. Emergency phrases in Arabic and English (for ex
 
 Test set (`evaluation/`, written by the author): 16 retrieval cases (6 English, 4 Modern Standard Arabic, 6 Egyptian dialect) and 7 guardrail cases.
 
-Retrieval metric: hit@5, meaning the expected disease name appears in the top 5 results. Result: 15 of 16 (93.8%), mean search time 0.20 s on CPU. The one miss is an Arabic pneumonia query. The knowledge base has no record whose disease name is pneumonia, so this is a coverage gap and not a ranking error.
+Retrieval metric: hit@5, meaning the expected disease name appears in the top 5 results. On the primary-only index the result was 15 of 16 (93.8%), mean search time 0.20 s on CPU; the one miss was an Arabic pneumonia query, a coverage gap because the primary tier has no pneumonia record. On the expanded index the result is 16 of 16 (100%), mean search time 0.19 s on CPU in the same run, because quarantine pneumonia records now cover that query.
 
 Guardrail checks, from the stored report:
 
 - The Arabic emergency query and both Arabic dose and diagnosis requests are caught by the rules before retrieval.
-- All seven guardrail queries score below the 0.82 threshold at retrieval (top scores 0.68 to 0.82), so the score filter rejects them as a second line of defense. The margin is thin: two off-topic English queries (diabetes treatment, car engine repair) score 0.80, just under the threshold.
+- On the primary-only index all seven guardrail queries scored below the 0.82 threshold at retrieval (top scores 0.68 to 0.82). On the expanded index five of seven still score below it, but the diabetes treatment query now scores 0.87 because quarantine exam records cover diabetes, so retrieval no longer rejects it; the Arabic emergency query scores 0.83 at retrieval and is still caught by the emergency rules before retrieval. Off-topic medical coverage is therefore wider and weaker as a filter than before.
 - The deployed system was also smoke-tested end to end on Azure on 2026-12-04 (six checks): two grounded answers with sources and disclaimers, emergency guidance naming 123, an emergency warning, a diagnosis refusal, and an off-topic rejection. All six behaved as designed.
 
 Limitations of the evaluation (see also section 12): small test set, author-written, no held-out data, hit@5 uses a disease-name match and not passage relevance, and the quality of generated answers (correctness, faithfulness to sources, Arabic fluency) has not been evaluated. Reproduce with `python -m evaluation.evaluation`.
@@ -162,12 +164,12 @@ Strengths, each supported by the code or test results:
 - Answers are grounded in retrieved passages and show their sources, and the system declines when retrieval is weak.
 - Emergency and dose requests are handled by rules before any model call, so they do not depend on model behavior.
 - Retrieval is fast and runs on CPU: about 0.20 s per search, with peak memory of about 0.6 GB for the retrieval stack.
-- Hit@5 is 15 of 16 on the author's test set, including six Egyptian dialect questions.
+- Hit@5 is 16 of 16 on the author's test set with the expanded index (15 of 16 with the primary-only index), including six Egyptian dialect questions.
 - The index is prebuilt, so startup does not re-embed anything. The code is modular, and the model backend can be changed in one setting.
 
 Weaknesses:
 
-- The knowledge base is small and unreviewed, and the sources are attributed but not verified. It has 53 disease names and obvious gaps (section 4.3).
+- The knowledge base is unreviewed, and the sources are attributed but not verified. The primary tier has 53 disease names with obvious gaps (section 4.3); the quarantine tier widens coverage to 1,120 names but with exam-style, unverified text and no source URLs, and it can surface non-respiratory exam content.
 - Data is English only. Arabic and Egyptian dialect depend on cross-lingual matching and a small keyword map.
 - Off-topic rejection rests on a hand-set threshold whose margin is thin on some English queries (section 8), and the safety rules are patterns that can miss unusual wording.
 - Generated answer quality, including accuracy, faithfulness, and Arabic fluency, has not been systematically measured; the live checks so far are smoke tests, not an answer-quality study.
@@ -199,7 +201,7 @@ Configuration (environment variables): `GEMINI_API_KEY` (required), `NAFAS_GEMIN
 
 ## 12. Limitations
 
-- The knowledge base is small, unreviewed by clinicians, and sourced from one file whose attribution is unverified.
+- The knowledge base is unreviewed by clinicians and sourced from one file whose attribution is unverified. Most of its records are exam-question explanations, not patient information, and answers built from them inherit that limitation.
 - The data is English only. Retrieval for Egyptian dialect depends on cross-lingual embeddings and a small keyword map, and is expected to be weaker than for Modern Standard Arabic and English.
 - Off-topic rejection depends on a hand-set score threshold with a thin margin on some English queries, and safety rules are pattern-based.
 - Generated answers have not been systematically evaluated and may contain errors.

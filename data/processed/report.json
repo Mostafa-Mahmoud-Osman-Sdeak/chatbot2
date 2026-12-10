@@ -1,6 +1,6 @@
 {
-  "input_file": "/tmp/DiagnoTech_Respiratory_All_Categories.csv",
-  "generated_at": "2026-11-24 22:12:49",
+  "input_file": "DiagnoTech_Respiratory_All_Categories.csv (archived copy rerun 2026-12-10)",
+  "generated_at": "2026-12-10 02:50:28",
   "input_rows": 19607,
   "columns": [
     "record_id",
@@ -19,9 +19,8 @@
     "en": 19607
   },
   "sources": {
-    "Medical MCQ dataset (train.json); source explanation": 18957,
-    "Mayo Clinic (as listed in source CSV)": 445,
-    "Medical MCQ dataset (dev.json); source explanation": 205
+    "Medical MCQ dataset (train.json); source explanation": 19194,
+    "Mayo Clinic (as listed in source CSV)": 413
   },
   "categories": {
     "Medical Terms": 14089,
@@ -35,13 +34,13 @@
     "Prevention": 21
   },
   "tiers": {
-    "quarantine": 13777,
-    "rejected": 5417,
+    "quarantine": 13766,
+    "rejected": 5428,
     "primary": 413
   },
   "reject_reasons": {
-    "duplicate": 5044,
-    "invalid_answer": 373
+    "duplicate": 5040,
+    "invalid_answer": 388
   },
   "primary": {
     "unique_diseases": 79,
@@ -59,8 +58,18 @@
     }
   },
   "notes": [
-    "primary = rows attributed to Mayo Clinic pages in the uploaded CSV; kept for the knowledge base",
-    "quarantine = exam-MCQ explanation rows held out of retrieval",
-    "rejected = duplicates, empty questions, or broken answers"
-  ]
+    "primary = rows attributed to Mayo Clinic pages in the uploaded CSV",
+    "quarantine = exam-MCQ explanation rows, included in the expanded knowledge base as unverified material",
+    "rejected = duplicates, empty questions, or broken answers, excluded"
+  ],
+  "expanded_knowledge_base": {
+    "records": 14179,
+    "primary_records": 413,
+    "quarantine_records_included": 13766,
+    "rejected_excluded": 5428,
+    "chunks": 24957,
+    "distinct_disease_names_lowercased": 1120,
+    "records_with_source_url": 322,
+    "note": "Quarantine records are included in retrieval with content_status unverified_candidate and no source URL. The original 2026-11-24 report recorded tiers primary 413, quarantine 13777, rejected 5417; the 2026-12-10 rerun on the archived copy gives quarantine 13766, rejected 5428."
+  }
 }

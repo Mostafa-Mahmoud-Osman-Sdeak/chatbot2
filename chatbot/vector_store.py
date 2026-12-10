@@ -1,4 +1,5 @@
 import argparse
+import gzip
 import json
 import os
 import time
@@ -68,13 +69,19 @@ def save_chunks(chunks: list, path: Path) -> None:
 
 
 def load_chunks(path: Path) -> list:
+    path = Path(path)
+    gz_path = path.with_name(path.name + ".gz")
+    if gz_path.exists():
+        with gzip.open(gz_path, "rt", encoding="utf-8") as f:
+            return [json.loads(line) for line in f]
     with open(path, encoding="utf-8") as f:
         return [json.loads(line) for line in f]
 
 
 def index_exists(index_dir=None) -> bool:
     directory = Path(index_dir or config.INDEX_DIR)
-    return (directory / "index.faiss").exists() and (directory / "chunks.jsonl").exists()
+    chunks_ok = (directory / "chunks.jsonl").exists() or (directory / "chunks.jsonl.gz").exists()
+    return (directory / "index.faiss").exists() and chunks_ok
 
 
 def run(input_csv: str, index_dir=None) -> dict:
