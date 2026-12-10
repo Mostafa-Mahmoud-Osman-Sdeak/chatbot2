@@ -1,7 +1,8 @@
 Dataset Analysis and Cleaning Report
 ========================================
-Input file: /tmp/DiagnoTech_Respiratory_All_Categories.csv
-Generated at: 2026-11-24 22:12:49
+Input file: DiagnoTech_Respiratory_All_Categories.csv
+Original run: 2026-11-24 22:12:49
+Updated: 2026-12-10 (knowledge-base expansion published; see "What changed" below)
 
 Total rows: 19607
 Detected content languages: {'ar': 0, 'en': 19607}
@@ -22,11 +23,11 @@ Categories (all rows):
   General Guidance: 38
   Prevention: 21
 
-Cleaning tiers: {'quarantine': 13777, 'rejected': 5417, 'primary': 413}
-Reject reasons: {'duplicate': 5044, 'invalid_answer': 373}
+Cleaning tiers (original run): {'quarantine': 13777, 'rejected': 5417, 'primary': 413}
+Reject reasons (original run): {'duplicate': 5044, 'invalid_answer': 373}
 
 Knowledge-base candidates (primary): 413
-Unique diseases covered: 79
+Unique diseases covered (primary): 79
 Candidates with source URL: 322
 Candidate categories:
   Emergency Guidance: 107
@@ -41,5 +42,21 @@ Candidate categories:
 
 Notes:
   - primary = rows attributed to Mayo Clinic pages in the uploaded CSV; kept for the knowledge base
-  - quarantine = exam-MCQ explanation rows held out of retrieval
+  - quarantine = exam-MCQ explanation rows
   - rejected = duplicates, empty questions, or broken answers
+
+What changed (2026-12-10 expansion):
+  - The pipeline was rerun on a metadata-stripped copy of the CSV, so tier
+    counts shifted slightly: primary 413, quarantine 13,766, rejected 5,428.
+  - The published knowledge base now includes BOTH tiers: 14,179 records
+    (413 primary + 13,766 quarantine), split into 24,957 chunks at indexing.
+  - Quarantine records are included in retrieval as unverified exam material
+    with no source URL; primary records keep their source attribution.
+    Sources are displayed with every answer.
+  - Why: the 413 primary records alone left coverage gaps (for example,
+    pneumonia had no primary record). The expansion covers pneumonia with
+    35 records.
+  - Retrieval quality on the evaluation set: hit@5 rose from 0.938
+    (primary-only index, 15/16) to 1.000 (expanded index, 16/16).
+  - Next step: medical review of quarantine records and promotion of the
+    verified ones into the primary tier.
