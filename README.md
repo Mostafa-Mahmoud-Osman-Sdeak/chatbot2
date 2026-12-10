@@ -230,5 +230,8 @@ Nafas provides general health information and is not a substitute for profession
 
 - Live demo: https://nafas-chatbot-fdc6fuejbpcvffee.italynorth-01.azurewebsites.net
 - GitHub repository: https://github.com/Mostafa-Mahmoud-Osman-Sdeak/chatbot2
+- Architecture diagram (GitDiagram): https://gitdiagram.com/Mostafa-Mahmoud-Osman-Sdeak/chatbot2
+- DiagnoTech Model 1 (clinical/symptom ML), companion graduation-project model: https://github.com/Mostafa-Mahmoud-Osman-Sdeak/DiagnoTech-Model1-Clinical-ML
+- DiagnoTech Model 1 live demo: https://diagnotech-model-1-exehhheschgrdue8.italynorth-01.azurewebsites.net
 - DiagnoTech Model 2 (chest X-ray AI), the companion graduation-project model: https://github.com/Mostafa-Mahmoud-Osman-Sdeak/DiagnoTech-Model-2
 - DiagnoTech Model 2 live API: https://diagnotech-model-2-b7cxe5hbgcd8c3e4.italynorth-01.azurewebsites.net
