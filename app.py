@@ -77,7 +77,12 @@ st.markdown(
         .stButton button { width: 100%; min-height: 44px; white-space: normal; line-height: 1.5; }
         [data-testid="stChatInput"] { padding: 0 0.4rem; }
         [data-testid="stChatInput"] textarea { font-size: 16px; }
-        [data-testid="stSidebar"] { min-width: 240px; max-width: 82vw; }
+        [data-testid="stSidebar"] { display: none !important; }
+        [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] { display: none !important; }
+        html, body, [data-testid="stAppViewContainer"], [data-testid="stApp"] { background: #f7fbfa !important; color: #102a43 !important; }
+        [data-testid="stAppViewContainer"] .stMarkdown p, [data-testid="stAppViewContainer"] .stMarkdown li,
+        [data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li { color: #102a43 !important; }
+        .disclaimer-box { color: #5c4300 !important; }
     }
     </style>
     """,
@@ -86,7 +91,7 @@ st.markdown(
 
 st.markdown(
     '<div class="nafas-banner"><h1>🫁 نَفَس</h1>'
-    "<p>مساعد معلومات الجهاز التنفسي والصدر · بالعربي والإنجليزي</p></div>",
+    "<p>مساعد معلومات الجهاز التنفسي والصدر · بالعربي والإنجليزي · نسخة الموبايل الجديدة</p></div>",
     unsafe_allow_html=True,
 )
 
