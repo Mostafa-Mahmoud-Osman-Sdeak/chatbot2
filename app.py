@@ -121,23 +121,50 @@ with st.sidebar:
         st.session_state.messages = []
         st.rerun()
 
+
+def relevant_sources(sources):
+    clean = []
+    seen = set()
+    for source in sources or []:
+        key = source.get("url") or (source.get("disease", "") + "|" + source.get("category", ""))
+        if key in seen:
+            continue
+        seen.add(key)
+        clean.append(source)
+    if not clean:
+        return []
+    top = clean[0]
+    top_score = top.get("score")
+    kept = []
+    for source in clean:
+        if source.get("disease") != top.get("disease"):
+            continue
+        if isinstance(top_score, (int, float)) and isinstance(source.get("score"), (int, float)):
+            if source["score"] < top_score - 0.08:
+                continue
+        kept.append(source)
+    return kept[:3]
+
+
+def render_sources(sources):
+    shown = relevant_sources(sources)
+    if not shown:
+        return
+    with st.expander(f"المصادر المستخدمة في الإجابة ({len(shown)})"):
+        for index, source in enumerate(shown, start=1):
+            label = f"{index}. {source['disease']} — {source['category']}"
+            if source.get("url"):
+                st.markdown(f'<div class="source-box"><a href="{source["url"]}">{label}</a></div>', unsafe_allow_html=True)
+            else:
+                st.markdown(f'<div class="source-box">{label}</div>', unsafe_allow_html=True)
+
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
-        if message.get("sources"):
-            with st.expander("المصادر"):
-                for source in message["sources"]:
-                    label = f"{source['disease']} · {source['category']}"
-                    if source.get("url"):
-                        st.markdown(
-                            f'<div class="source-box">- <a href="{source["url"]}">{label}</a></div>',
-                            unsafe_allow_html=True,
-                        )
-                    else:
-                        st.markdown(f'<div class="source-box">- {label}</div>', unsafe_allow_html=True)
+        render_sources(message.get("sources"))
 
 if not st.session_state.messages:
     st.write("جرّب تسأل:")
@@ -183,22 +210,7 @@ if question:
                     "sources": [],
                 }
             st.markdown(result["answer"])
-            if result.get("sources"):
-                with st.expander("المصادر"):
-                    seen = set()
-                    for source in result["sources"]:
-                        key = source.get("url") or source["disease"] + source["category"]
-                        if key in seen:
-                            continue
-                        seen.add(key)
-                        label = f"{source['disease']} · {source['category']}"
-                        if source.get("url"):
-                            st.markdown(
-                                f'<div class="source-box">- <a href="{source["url"]}">{label}</a></div>',
-                                unsafe_allow_html=True,
-                            )
-                        else:
-                            st.markdown(f'<div class="source-box">- {label}</div>', unsafe_allow_html=True)
+            render_sources(result.get("sources"))
             if result.get("elapsed_sec"):
                 st.caption(f"زمن الرد: {result['elapsed_sec']} ثانية")
         st.session_state.messages.append(
