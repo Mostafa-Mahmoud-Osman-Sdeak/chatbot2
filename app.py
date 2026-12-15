@@ -32,9 +32,15 @@ st.markdown(
     .nafas-banner h1 { margin: 0; font-size: 2rem; line-height: 1.2; }
     .nafas-banner p { margin: 6px 0 0 0; opacity: 0.92; font-size: 1rem; }
     .disclaimer-box {
-        background: #fff8e6; border: 1px solid #f0dfa0; border-radius: 12px;
+        background: #fff3cd; border: 1px solid #e6c65c; border-radius: 12px;
         padding: 12px 16px; font-size: 0.92rem; margin-bottom: 10px; line-height: 1.7;
+        color: #5c4300; font-weight: 600;
     }
+    [data-testid="stChatMessage"], [data-testid="stChatMessage"] .stMarkdown,
+    [data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li { color: #102a43 !important; }
+    [data-testid="stAppViewContainer"] .stMarkdown p,
+    [data-testid="stAppViewContainer"] .stMarkdown li { color: #1f2937; }
+    .nafas-banner p, .nafas-banner h1 { color: #ffffff !important; }
     [data-testid="stChatMessage"] {
         border-radius: 14px; padding: 6px 10px; margin-bottom: 8px;
         box-shadow: 0 2px 8px rgba(11, 42, 74, 0.06);
