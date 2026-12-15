@@ -1,4 +1,5 @@
 import os
+import re
 
 import streamlit as st
 
@@ -130,12 +131,12 @@ with st.sidebar:
 def relevant_sources(sources):
     clean = []
     seen = set()
-    for source in sources or []:
+    for orig_index, source in enumerate(sources or [], start=1):
         key = source.get("url") or (source.get("disease", "") + "|" + source.get("category", ""))
         if key in seen:
             continue
         seen.add(key)
-        clean.append(source)
+        clean.append({**source, "_orig_index": orig_index})
     if not clean:
         return []
     top = clean[0]
@@ -149,6 +150,24 @@ def relevant_sources(sources):
                 continue
         kept.append(source)
     return kept[:3]
+
+
+def normalize_answer(text, sources):
+    shown = relevant_sources(sources)
+    mapping = {source["_orig_index"]: i for i, source in enumerate(shown, start=1)}
+    lines = []
+    for line in (text or "").splitlines():
+        if re.search(r"(تم استخدام المصادر|المصادر المستخدمة|المصادر\s*[:：]|sources? used|used sources?)", line, re.I):
+            continue
+        lines.append(line)
+    text = "\n".join(lines).strip()
+    def remap(match):
+        nums = [int(n) for n in re.findall(r"\d+", match.group(1))]
+        kept = [str(mapping[n]) for n in nums if n in mapping]
+        kept = list(dict.fromkeys(kept))
+        return "[" + ", ".join(kept) + "]" if kept else ""
+    text = re.sub(r"\[([^\]]*(?:Source|المصدر)[^\]]*|\d+(?:\s*[,،]\s*\d+)*)\]", remap, text, flags=re.I)
+    return re.sub(r" {2,}", " ", text)
 
 
 def render_sources(sources):
@@ -168,7 +187,8 @@ if "messages" not in st.session_state:
 
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
-        st.markdown(message["content"])
+        content = normalize_answer(message["content"], message.get("sources")) if message["role"] == "assistant" else message["content"]
+        st.markdown(content)
         render_sources(message.get("sources"))
 
 if not st.session_state.messages:
@@ -214,6 +234,7 @@ if question:
                     "answer": f"⚠️ حصل خطأ غير متوقع: {exc}. جرّب تاني، ولو اتكرر ابعت الرسالة دي.",
                     "sources": [],
                 }
+            result["answer"] = normalize_answer(result["answer"], result.get("sources"))
             st.markdown(result["answer"])
             render_sources(result.get("sources"))
             if result.get("elapsed_sec"):
