@@ -51,8 +51,8 @@ st.markdown(
     [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) {
         background: #ffffff; border: 1px solid #dce8ee;
     }
-    .source-box { font-size: 0.85rem; color: #33505f; direction: ltr; text-align: left; }
-    .source-box a { color: #0e7c7b; text-decoration: none; }
+    .source-box { font-size: 0.9rem; color: #102a43; direction: ltr; text-align: left; background: #eef6f6; border: 1px solid #c8e2e0; border-radius: 10px; padding: 8px 10px; margin: 6px 0; line-height: 1.55; overflow-wrap: anywhere; word-break: break-word; }
+    .source-box a { color: #075e5d; text-decoration: underline; font-weight: 600; overflow-wrap: anywhere; }
     .source-box a:hover { text-decoration: underline; }
     [data-testid="stSidebar"] { background: #eef4f7; }
     [data-testid="stSidebar"] h2 { color: #0b2a4a; }
