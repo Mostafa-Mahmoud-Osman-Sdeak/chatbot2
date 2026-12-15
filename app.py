@@ -7,7 +7,7 @@ from chatbot import chatbot_engine
 from chatbot.llm import LLMError, available_models, is_available as ollama_available
 from chatbot.vector_store import index_exists
 
-st.set_page_config(page_title=config.APP_TITLE, page_icon="🫁", layout="centered")
+st.set_page_config(page_title=config.APP_TITLE, page_icon="🫁", layout="centered", initial_sidebar_state="collapsed")
 
 
 passcode = os.environ.get("NAFAS_PASSCODE", "").strip()
@@ -56,6 +56,23 @@ st.markdown(
     }
     .stButton button:hover { background: #0e7c7b; color: #ffffff; }
     [data-testid="stChatInput"] textarea { border-radius: 12px; }
+    [data-testid="stAppViewContainer"] .main .block-container { padding-top: 1.2rem; max-width: 820px; }
+    .stMarkdown, .stMarkdown p, .stMarkdown li { overflow-wrap: break-word; word-break: break-word; }
+    img, table { max-width: 100%; }
+    @media (max-width: 640px) {
+        [data-testid="stAppViewContainer"] .main .block-container { padding: 0.8rem 0.7rem 5.5rem 0.7rem; }
+        .nafas-banner { padding: 16px 14px; border-radius: 14px; margin-bottom: 10px; }
+        .nafas-banner h1 { font-size: 1.55rem; }
+        .nafas-banner p { font-size: 0.92rem; line-height: 1.6; }
+        .disclaimer-box { padding: 10px 12px; font-size: 0.86rem; line-height: 1.65; }
+        [data-testid="stChatMessage"] { padding: 4px 6px; margin-bottom: 6px; }
+        [data-testid="stHorizontalBlock"] { flex-direction: column; gap: 0.45rem; }
+        [data-testid="stHorizontalBlock"] > div { width: 100% !important; flex: 1 1 auto !important; min-width: 0 !important; }
+        .stButton button { width: 100%; min-height: 44px; white-space: normal; line-height: 1.5; }
+        [data-testid="stChatInput"] { padding: 0 0.4rem; }
+        [data-testid="stChatInput"] textarea { font-size: 16px; }
+        [data-testid="stSidebar"] { min-width: 240px; max-width: 82vw; }
+    }
     </style>
     """,
     unsafe_allow_html=True,
