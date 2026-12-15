@@ -30,17 +30,20 @@ st.markdown(
         border-radius: 16px; padding: 22px 24px; margin-bottom: 14px;
         color: #ffffff; box-shadow: 0 6px 18px rgba(11, 42, 74, 0.18);
     }
-    .nafas-banner h1 { margin: 0; font-size: 2rem; line-height: 1.2; }
-    .nafas-banner p { margin: 6px 0 0 0; opacity: 0.92; font-size: 1rem; }
+    .nafas-banner h1 { margin: 0; font-size: 2rem; line-height: 1.2; font-weight: 800; }
+    .nafas-banner p { margin: 6px 0 0 0; opacity: 1; font-size: 1rem; font-weight: 700; }
     .disclaimer-box {
         background: #fff3cd; border: 1px solid #e6c65c; border-radius: 12px;
-        padding: 12px 16px; font-size: 0.92rem; margin-bottom: 10px; line-height: 1.7;
-        color: #5c4300; font-weight: 600;
+        padding: 12px 16px; font-size: 0.95rem; margin-bottom: 10px; line-height: 1.7;
+        color: #4a3400; font-weight: 700;
     }
     [data-testid="stChatMessage"], [data-testid="stChatMessage"] .stMarkdown,
-    [data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li { color: #102a43 !important; }
+    [data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li { color: #0a1f33 !important; font-weight: 600; }
     [data-testid="stAppViewContainer"] .stMarkdown p,
-    [data-testid="stAppViewContainer"] .stMarkdown li { color: #1f2937; }
+    [data-testid="stAppViewContainer"] .stMarkdown li { color: #0a1f33; font-weight: 600; }
+    [data-testid="stExpander"] summary, [data-testid="stExpander"] summary p { color: #0a1f33 !important; font-weight: 700 !important; }
+    [data-testid="stChatInput"] textarea { color: #0a1f33 !important; font-weight: 600; }
+    [data-testid="stSidebar"] p, [data-testid="stSidebar"] li { color: #0a1f33 !important; font-weight: 600; }
     .nafas-banner p, .nafas-banner h1 { color: #ffffff !important; }
     [data-testid="stChatMessage"] {
         border-radius: 14px; padding: 6px 10px; margin-bottom: 8px;
@@ -52,15 +55,17 @@ st.markdown(
     [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) {
         background: #ffffff; border: 1px solid #dce8ee;
     }
-    .source-box { font-size: 0.9rem; color: #102a43; direction: ltr; text-align: left; background: #eef6f6; border: 1px solid #c8e2e0; border-radius: 10px; padding: 8px 10px; margin: 6px 0; line-height: 1.55; overflow-wrap: anywhere; word-break: break-word; }
-    .source-box a { color: #075e5d; text-decoration: underline; font-weight: 600; overflow-wrap: anywhere; }
+    .source-box { font-size: 0.92rem; color: #0a1f33; font-weight: 700; direction: ltr; text-align: left; background: #eef6f6; border: 1px solid #c8e2e0; border-radius: 10px; padding: 8px 10px; margin: 6px 0; line-height: 1.55; overflow-wrap: anywhere; word-break: break-word; }
+    .source-box a { color: #054f4e; text-decoration: underline; font-weight: 700; overflow-wrap: anywhere; }
     .source-box a:hover { text-decoration: underline; }
     [data-testid="stSidebar"] { background: #eef4f7; }
     [data-testid="stSidebar"] h2 { color: #0b2a4a; }
     .stButton button {
-        border-radius: 999px; border: 1px solid #0e7c7b; color: #0b2a4a;
-        background: #ffffff; padding: 6px 14px;
+        border-radius: 999px; border: 1px solid #0e7c7b; color: #0a1f33;
+        background: #ffffff; padding: 6px 14px; font-weight: 700;
     }
+    .stButton button p { color: #0a1f33 !important; font-weight: 700 !important; }
+    .stButton button:hover p { color: #ffffff !important; }
     .stButton button:hover { background: #0e7c7b; color: #ffffff; }
     [data-testid="stChatInput"] textarea { border-radius: 12px; }
     [data-testid="stAppViewContainer"] .main .block-container { padding-top: 1.2rem; max-width: 820px; }
@@ -80,10 +85,10 @@ st.markdown(
         [data-testid="stChatInput"] textarea { font-size: 16px; }
         [data-testid="stSidebar"] { display: none !important; }
         [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] { display: none !important; }
-        html, body, [data-testid="stAppViewContainer"], [data-testid="stApp"] { background: #f7fbfa !important; color: #102a43 !important; }
+        html, body, [data-testid="stAppViewContainer"], [data-testid="stApp"] { background: #f7fbfa !important; color: #0a1f33 !important; font-weight: 600; }
         [data-testid="stAppViewContainer"] .stMarkdown p, [data-testid="stAppViewContainer"] .stMarkdown li,
-        [data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li { color: #102a43 !important; }
-        .disclaimer-box { color: #5c4300 !important; }
+        [data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li { color: #0a1f33 !important; font-weight: 600; }
+        .disclaimer-box { color: #4a3400 !important; font-weight: 700; }
     }
     </style>
     """,
