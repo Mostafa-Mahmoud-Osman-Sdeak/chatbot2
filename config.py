@@ -51,4 +51,4 @@ DISCLAIMER_EN = "This is general health information, not a medical diagnosis. Co
 NO_INFO_AR = "المعلومات المتاحة عندي لا تغطي سؤالك بشكل كافٍ، ولا أريد أن أخترع إجابة. الأفضل استشارة طبيب."
 NO_INFO_EN = "The information I have does not adequately cover your question, and I will not invent an answer. Please consult a doctor."
 
-APP_TITLE = "نَفَس · RespiraAI · مساعد معلومات الجهاز التنفسي"
+APP_TITLE = "RespiraAI · مساعد معلومات الجهاز التنفسي"

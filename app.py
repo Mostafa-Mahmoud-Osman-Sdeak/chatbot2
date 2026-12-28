@@ -96,7 +96,7 @@ st.markdown(
 )
 
 st.markdown(
-    '<div class="nafas-banner"><h1>🫁 نَفَس</h1>'
+    '<div class="nafas-banner"><h1>🫁 RespiraAI</h1>'
     "<p>RespiraAI · مساعد معلومات الجهاز التنفسي والصدر · بالعربي والإنجليزي · نسخة الموبايل الجديدة</p></div>",
     unsafe_allow_html=True,
 )
