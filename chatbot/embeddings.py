@@ -6,6 +6,59 @@ import numpy as np
 import config
 
 
+def _prepare_tokenizer(tokenizer):
+    """Return a tokenizer usable with tokenizers 0.x and 1.0.
+
+    0.x: enable_truncation/enable_padding/encode_batch on Tokenizer.
+    1.0: those moved behind tokenizer.compile(); truncation is an object.
+    Padding/truncation are also enforced manually in _padded_arrays, so
+    behaviour is identical whichever version Azure actually installed.
+    """
+    if hasattr(tokenizer, "enable_truncation"):
+        tokenizer.enable_truncation(max_length=512)
+        if hasattr(tokenizer, "enable_padding"):
+            tokenizer.enable_padding()
+        return tokenizer
+    # tokenizers >= 1.0
+    try:
+        from tokenizers import Truncation
+        tokenizer.truncation = Truncation(max_length=512)
+    except Exception:
+        pass
+    if hasattr(tokenizer, "compile"):
+        try:
+            return tokenizer.compile()
+        except Exception:
+            return tokenizer
+    return tokenizer
+
+
+def _encode_batch(tokenizer, batch):
+    if hasattr(tokenizer, "encode_batch"):
+        return tokenizer.encode_batch(batch)
+    if hasattr(tokenizer, "encode"):
+        return [tokenizer.encode(text) for text in batch]
+    raise RuntimeError("tokenizer has neither encode_batch nor encode")
+
+
+def _padded_arrays(encodings, max_length=512):
+    rows_ids, rows_mask = [], []
+    for e in encodings:
+        ids = list(getattr(e, "ids", None) or e["ids"])[:max_length]
+        mask = list(getattr(e, "attention_mask", None) or e["attention_mask"])[:max_length]
+        if len(mask) < len(ids):
+            mask = mask + [1] * (len(ids) - len(mask))
+        rows_ids.append(ids)
+        rows_mask.append(mask)
+    width = max((len(r) for r in rows_ids), default=0)
+    input_ids = np.zeros((len(rows_ids), width), dtype=np.int64)
+    attention_mask = np.zeros((len(rows_mask), width), dtype=np.int64)
+    for i, (ids, mask) in enumerate(zip(rows_ids, rows_mask)):
+        input_ids[i, :len(ids)] = ids
+        attention_mask[i, :len(mask)] = mask
+    return input_ids, attention_mask
+
+
 class BgeM3Onnx:
     def __init__(self):
         import onnxruntime as ort
@@ -21,16 +74,15 @@ class BgeM3Onnx:
             hf_hub_download(config.ONNX_MODEL_REPO, "onnx/model_int8.onnx"),
             sess_options=options, providers=["CPUExecutionProvider"])
         self.tokenizer = Tokenizer.from_file(hf_hub_download(config.ONNX_MODEL_REPO, "tokenizer.json"))
-        self.tokenizer.enable_truncation(max_length=512)
-        self.tokenizer.enable_padding()
+        self.tokenizer = _prepare_tokenizer(self.tokenizer)
 
     def encode(self, texts, batch_size=16, **kwargs):
         vectors = []
         for start in range(0, len(texts), batch_size):
             batch = texts[start:start + batch_size]
-            encodings = self.tokenizer.encode_batch(batch)
-            inputs = {"input_ids": np.array([e.ids for e in encodings], dtype=np.int64),
-                      "attention_mask": np.array([e.attention_mask for e in encodings], dtype=np.int64)}
+            encodings = _encode_batch(self.tokenizer, batch)
+            input_ids, attention_mask = _padded_arrays(encodings)
+            inputs = {"input_ids": input_ids, "attention_mask": attention_mask}
             batch_vectors = self.session.run(["sentence_embedding"], inputs)[0]
             for vector in batch_vectors:
                 vectors.append(vector / max(float(np.linalg.norm(vector)), 1e-12))
@@ -52,16 +104,14 @@ class E5Onnx:
             hf_hub_download(config.E5_ONNX_REPO, config.E5_ONNX_FILE),
             sess_options=options, providers=["CPUExecutionProvider"])
         self.tokenizer = Tokenizer.from_file(hf_hub_download(config.E5_ONNX_REPO, "tokenizer.json"))
-        self.tokenizer.enable_truncation(max_length=512)
-        self.tokenizer.enable_padding()
+        self.tokenizer = _prepare_tokenizer(self.tokenizer)
 
     def encode(self, texts, batch_size=16, **kwargs):
         vectors = []
         for start in range(0, len(texts), batch_size):
             batch = texts[start:start + batch_size]
-            encodings = self.tokenizer.encode_batch(batch)
-            input_ids = np.array([e.ids for e in encodings], dtype=np.int64)
-            attention_mask = np.array([e.attention_mask for e in encodings], dtype=np.int64)
+            encodings = _encode_batch(self.tokenizer, batch)
+            input_ids, attention_mask = _padded_arrays(encodings)
             inputs = {"input_ids": input_ids, "attention_mask": attention_mask}
             input_names = {i.name for i in self.session.get_inputs()}
             if "token_type_ids" in input_names:
