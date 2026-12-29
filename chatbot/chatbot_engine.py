@@ -115,13 +115,13 @@ def acceptable_hit(hit: dict) -> bool:
     return True
 
 
-def answer(question: str, client=None, top_k: int = config.TOP_K, history=None) -> dict:
+def answer(question: str, client=None, top_k: int = config.TOP_K, history=None, language=None) -> dict:
     if not isinstance(question, str) or not question.strip() or len(question) > config.MAX_QUESTION_CHARS:
         raise ValueError("Question must be 1-2000 characters")
     started = time.time()
     question = question.strip()
     history = bounded_history(history)
-    arabic = is_arabic(question)
+    arabic = (language == "ar") if language in ("ar", "en") else is_arabic(question)
     if detect_emergency(question):
         return {"type": "emergency",
                 "answer": EMERGENCY_RESPONSE_AR if arabic else EMERGENCY_RESPONSE_EN,
@@ -148,7 +148,7 @@ def answer(question: str, client=None, top_k: int = config.TOP_K, history=None) 
                 else "Retrieved content is not reviewed and generation from it is disabled in settings.",
                 "sources": [], "elapsed_sec": round(time.time() - started, 3)}
     client = client or get_client()
-    reply = client.generate(SYSTEM_PROMPT, build_user_prompt(question, hits, history))
+    reply = client.generate(SYSTEM_PROMPT, build_user_prompt(question, hits, history, language="ar" if arabic else "en"))
     if not isinstance(reply, str) or not reply.strip():
         return {"type": "no_info",
                 "answer": config.NO_INFO_AR if arabic else config.NO_INFO_EN,

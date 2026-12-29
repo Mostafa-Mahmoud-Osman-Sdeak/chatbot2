@@ -10,21 +10,69 @@ from chatbot.vector_store import index_exists
 
 st.set_page_config(page_title=config.APP_TITLE, page_icon="🫁", layout="centered", initial_sidebar_state="collapsed")
 
+TEXT = {
+    "ar": {
+        "passcode": "رمز الدخول", "passcode_info": "أدخل رمز الدخول للمتابعة.",
+        "subtitle": "RespiraAI · مساعد معلومات الجهاز التنفسي والصدر · بالعربي والإنجليزي",
+        "disclaimer": config.DISCLAIMER_AR,
+        "emergency": "لو عندك صعوبة شديدة في التنفس أو أعراض خطيرة، اطلب مساعدة طبية عاجلة. المحادثة ليست خدمة طوارئ.",
+        "about": "عن المشروع",
+        "about_text": "شات بوت معلومات طبية عن أمراض الجهاز التنفسي، بيجاوب من قاعدة معرفة مبنية من ملف الداتا المرفوع، وبيعرض المصادر المتاحة لكل إجابة.",
+        "no_diagnosis": "لا يقدم تشخيصًا نهائيًا ولا يصف أدوية أو جرعات.",
+        "model": "النموذج الحالي", "local": "محلي",
+        "no_index": "قاعدة البحث غير موجودة في database/faiss_index.",
+        "ollama_off": "Ollama مش شغّال.", "no_key": "مفتاح Gemini مش متضبط في الإعدادات.",
+        "ready": "النظام جاهز", "clear": "مسح المحادثة", "sources": "المصادر",
+        "try": "جرّب تسأل:", "placeholder": "اكتب سؤالك هنا…",
+        "suggestions": ["ما هي أعراض الربو؟", "ما هي أعراض السل؟", "إمتى أروح الطوارئ؟"],
+        "index_not_built": "قاعدة البحث غير مبنية.",
+        "max_q": "وصلت للحد الأقصى للأسئلة في الجلسة دي. اضغط «مسح المحادثة» وكمّل.",
+        "thinking": "بفكر…", "not_ready": "قاعدة البحث غير جاهزة.",
+        "error": "حصل خطأ غير متوقع: {exc}. جرّب تاني، ولو اتكرر ابعت الرسالة دي.",
+        "elapsed": "زمن الرد: {sec} ثانية",
+    },
+    "en": {
+        "passcode": "Access code", "passcode_info": "Enter the access code to continue.",
+        "subtitle": "RespiraAI · Respiratory and chest health information assistant · Arabic and English",
+        "disclaimer": config.DISCLAIMER_EN,
+        "emergency": "If you have severe difficulty breathing or serious symptoms, seek urgent medical help. This chat is not an emergency service.",
+        "about": "About the project",
+        "about_text": "A medical information chatbot about respiratory diseases. It answers from a knowledge base built from the uploaded data file and shows the available sources for every answer.",
+        "no_diagnosis": "It does not provide a final diagnosis or prescribe medication or doses.",
+        "model": "Current model", "local": "local",
+        "no_index": "The search index is missing from database/faiss_index.",
+        "ollama_off": "Ollama is not running.", "no_key": "The Gemini key is not configured.",
+        "ready": "System ready", "clear": "Clear chat", "sources": "Sources",
+        "try": "Try asking:", "placeholder": "Type your question here…",
+        "suggestions": ["What are the symptoms of asthma?", "What are the symptoms of tuberculosis?", "When should I go to the emergency room?"],
+        "index_not_built": "The search index is not built.",
+        "max_q": "You reached the maximum number of questions for this session. Press “Clear chat” to continue.",
+        "thinking": "Thinking…", "not_ready": "The search index is not ready.",
+        "error": "An unexpected error occurred: {exc}. Please try again, and send this message if it repeats.",
+        "elapsed": "Response time: {sec} seconds",
+    },
+}
+lang_label = st.radio("اللغة / Language", ["العربية", "English"], horizontal=True, key="ui_language")
+lang = "ar" if lang_label == "العربية" else "en"
+T = TEXT[lang]
+direction = "rtl" if lang == "ar" else "ltr"
+align = "right" if lang == "ar" else "left"
+
 
 passcode = os.environ.get("NAFAS_PASSCODE", "").strip()
 if passcode:
-    entered = st.text_input("رمز الدخول", type="password")
+    entered = st.text_input(T["passcode"], type="password")
     if entered != passcode:
-        st.info("أدخل رمز الدخول للمتابعة.")
+        st.info(T["passcode_info"])
         st.stop()
 
 st.markdown(
     """
     <style>
-    html, body, [data-testid="stAppViewContainer"] { direction: rtl; text-align: right; }
-    [data-testid="stChatMessage"] { direction: rtl; }
-    [data-testid="stChatInput"] { direction: rtl; }
-    .stMarkdown p { text-align: right; }
+    html, body, [data-testid="stAppViewContainer"] { direction: __DIR__; text-align: __ALIGN__; }
+    [data-testid="stChatMessage"] { direction: __DIR__; }
+    [data-testid="stChatInput"] { direction: __DIR__; }
+    .stMarkdown p { text-align: __ALIGN__; }
     .nafas-banner {
         background: linear-gradient(135deg, #0b2a4a 0%, #0e7c7b 100%);
         border-radius: 16px; padding: 22px 24px; margin-bottom: 14px;
@@ -91,44 +139,40 @@ st.markdown(
         .disclaimer-box { color: #4a3400 !important; font-weight: 700; }
     }
     </style>
-    """,
+    """.replace("__DIR__", direction).replace("__ALIGN__", align),
     unsafe_allow_html=True,
 )
 
 st.markdown(
     '<div class="nafas-banner"><h1>🫁 RespiraAI</h1>'
-    "<p>RespiraAI · مساعد معلومات الجهاز التنفسي والصدر · بالعربي والإنجليزي · نسخة الموبايل الجديدة</p></div>",
+    f"<p>{T['subtitle']}</p></div>",
     unsafe_allow_html=True,
 )
 
 st.markdown(
-    f'<div class="disclaimer-box">⚠️ {config.DISCLAIMER_AR}<br>'
-    "لو عندك صعوبة شديدة في التنفس أو أعراض خطيرة، اطلب مساعدة طبية عاجلة. المحادثة ليست خدمة طوارئ.</div>",
+    f'<div class="disclaimer-box">⚠️ {T["disclaimer"]}<br>{T["emergency"]}</div>',
     unsafe_allow_html=True,
 )
 
 
 with st.sidebar:
-    st.header("عن المشروع")
-    st.write(
-        "شات بوت معلومات طبية عن أمراض الجهاز التنفسي، بيجاوب من قاعدة معرفة مبنية من "
-        "ملف الداتا المرفوع، وبيعرض المصادر المتاحة لكل إجابة."
-    )
-    st.write("لا يقدم تشخيصًا نهائيًا ولا يصف أدوية أو جرعات.")
+    st.header(T["about"])
+    st.write(T["about_text"])
+    st.write(T["no_diagnosis"])
     st.divider()
     if config.PROVIDER == "ollama":
-        st.caption(f"النموذج الحالي: `{config.OLLAMA_MODEL}` (محلي)")
+        st.caption(f"{T['model']}: `{config.OLLAMA_MODEL}` ({T['local']})")
     else:
-        st.caption(f"النموذج الحالي: `{config.GEMINI_MODEL}`")
+        st.caption(f"{T['model']}: `{config.GEMINI_MODEL}`")
     if not index_exists():
-        st.error("قاعدة البحث غير موجودة في database/faiss_index.")
+        st.error(T["no_index"])
     elif config.PROVIDER == "ollama" and not ollama_available():
-        st.warning("Ollama مش شغّال.")
+        st.warning(T["ollama_off"])
     elif config.PROVIDER != "ollama" and not config.GEMINI_API_KEY:
-        st.warning("مفتاح Gemini مش متضبط في الإعدادات.")
+        st.warning(T["no_key"])
     else:
-        st.success("النظام جاهز")
-    if st.button("مسح المحادثة"):
+        st.success(T["ready"])
+    if st.button(T["clear"]):
         st.session_state.messages = []
         st.rerun()
 
@@ -136,7 +180,7 @@ with st.sidebar:
 def render_sources(sources):
     if not sources:
         return
-    with st.expander("المصادر"):
+    with st.expander(T["sources"]):
         for source in sources:
             label = f"{source['disease']} · {source['category']}"
             if source.get("url"):
@@ -154,22 +198,22 @@ for message in st.session_state.messages:
         render_sources(message.get("sources"))
 
 if not st.session_state.messages:
-    st.write("جرّب تسأل:")
+    st.write(T["try"])
     cols = st.columns(3)
-    suggestions = ["ما هي أعراض الربو؟", "ما هي أعراض السل؟", "إمتى أروح الطوارئ؟"]
+    suggestions = T["suggestions"]
     for col, text in zip(cols, suggestions):
         if col.button(text, use_container_width=True):
             st.session_state.pending_question = text
             st.rerun()
 
-question = st.chat_input("اكتب سؤالك هنا…") or st.session_state.pop("pending_question", None)
+question = st.chat_input(T["placeholder"]) or st.session_state.pop("pending_question", None)
 
 if question:
     asked = sum(1 for m in st.session_state.messages if m["role"] == "user")
     if not index_exists():
-        st.error("قاعدة البحث غير مبنية.")
+        st.error(T["index_not_built"])
     elif asked >= config.MAX_QUESTIONS_PER_SESSION:
-        st.warning("وصلت للحد الأقصى للأسئلة في الجلسة دي. اضغط «مسح المحادثة» وكمّل.")
+        st.warning(T["max_q"])
     else:
         st.session_state.messages.append({"role": "user", "content": question})
         with st.chat_message("user"):
@@ -180,26 +224,26 @@ if question:
                 for m in st.session_state.messages[:-1]
             ]
             try:
-                with st.spinner("بفكر…"):
-                    result = chatbot_engine.answer(question, history=history)
+                with st.spinner(T["thinking"]):
+                    result = chatbot_engine.answer(question, history=history, language=lang)
             except LLMError as exc:
                 result = {"type": "error", "answer": f"⚠️ {exc}", "sources": []}
             except FileNotFoundError:
                 result = {
                     "type": "error",
-                    "answer": "قاعدة البحث غير جاهزة.",
+                    "answer": T["not_ready"],
                     "sources": [],
                 }
             except Exception as exc:
                 result = {
                     "type": "error",
-                    "answer": f"⚠️ حصل خطأ غير متوقع: {exc}. جرّب تاني، ولو اتكرر ابعت الرسالة دي.",
+                    "answer": "⚠️ " + T["error"].format(exc=exc),
                     "sources": [],
                 }
             st.markdown(result["answer"])
             render_sources(result.get("sources"))
             if result.get("elapsed_sec"):
-                st.caption(f"زمن الرد: {result['elapsed_sec']} ثانية")
+                st.caption(T["elapsed"].format(sec=result["elapsed_sec"]))
         st.session_state.messages.append(
             {"role": "assistant", "content": result["answer"], "sources": result.get("sources", [])}
         )
